@@ -64,7 +64,7 @@ public class StackSamplingQsService extends TileService {
         String titleString = getString(stackSamplingOn ?
                 R.string.stop_stack_sampling: R.string.record_stack_samples);
 
-        getQsTile().setIcon(Icon.createWithResource(this, R.drawable.bugfood_icon));
+        getQsTile().setIcon(Icon.createWithResource(this, R.drawable.developer_board_icon));
         // If a trace or heap dumps are being recorded, this tile is made uninteractable.
         // Otherwise, it reflects the current stack sampling state (active vs. inactive).
         getQsTile().setState((tracingOn || heapDumpOn) ? Tile.STATE_UNAVAILABLE :
