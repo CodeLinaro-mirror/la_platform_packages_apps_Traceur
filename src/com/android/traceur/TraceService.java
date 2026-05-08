@@ -208,7 +208,7 @@ public class TraceService extends IntentService {
         startForeground(TRACE_NOTIFICATION, notification.build(),
                 FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
 
-        if (TraceUtils.traceStart(tags, bufferSizeKb, winscopeTracing,
+        if (TraceUtils.traceStart(tags, bufferSizeKb, winscopeTracing, /* inputEvents = */ false,
                 appTracing, longTrace, attachToBugreport, maxLongTraceSizeMb,
                 maxLongTraceDurationMinutes)) {
             stopForeground(Service.STOP_FOREGROUND_DETACH);
