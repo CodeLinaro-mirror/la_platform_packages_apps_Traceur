@@ -581,7 +581,6 @@ public class PerfettoUtils {
             .append("          exclude_cmdline: \"apexd\"\n")
             .append("          exclude_cmdline: \"/vendor/bin/adsprpcd\"\n")
             .append("          exclude_cmdline: \"/vendor/bin/cdsprpcd\"\n")
-            .append("          process_shard_count: 4\n")
             .append("        }\n")
             .append("        kernel_frames: true\n")
             .append("      }\n")
