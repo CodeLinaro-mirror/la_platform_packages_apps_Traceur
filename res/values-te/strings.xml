@@ -43,7 +43,7 @@
     <string name="saving_stack_samples" msgid="8174915522390525221">"స్ట్యాక్ శాంపిల్స్‌ను సేవ్ చేస్తోంది"</string>
     <string name="stack_samples_saved" msgid="8863295751647724616">"స్ట్యాక్ శాంపిల్స్ సేవ్ చేయబడ్డాయి"</string>
     <string name="saving_heap_dump" msgid="6118616780825771824">"హీప్ డంప్‌ను సేవ్ చేస్తోంది"</string>
-    <string name="heap_dump_saved" msgid="6720583137473857098">"హీప్ డంప్ సేవ్ చేయబడింది"</string>
+    <string name="heap_dump_saved" msgid="6720583137473857098">"హీప్ డంప్ సేవ్ అయింది"</string>
     <string name="tap_to_share" msgid="4440713575852187545">"మీ రికార్డింగ్‌ను షేర్ చేయడానికి ట్యాప్ చేయండి"</string>
     <string name="stop_tracing" msgid="8916938308534164152">"స్థితిగతిని కనుగొనడం ఆపివేయి"</string>
     <string name="stop_stack_sampling" msgid="848558393878357485">"CPU ప్రొఫైలింగ్‌ను ఆపివేయండి"</string>
@@ -67,8 +67,8 @@
     <string name="share" msgid="8443979083706282338">"షేర్ చేయండి"</string>
     <string name="dont_show_again" msgid="6662492041164390600">"మళ్లీ చూపవద్దు"</string>
     <string name="long_traces" msgid="5110949471775966329">"ఎక్కువ నిడివి స్థితిగతి"</string>
-    <string name="long_traces_summary" msgid="419034282946761469">"పరికర స్టోరేజ్‌లో నిరంతరం సేవ్ చేయబడుతుంది"</string>
-    <string name="long_traces_summary_betterbug" msgid="445546400875135624">"పరికర స్టోరేజ్‌కు నిరంతరం సేవ్ చేయబడుతుంది (బగ్ రిపోర్ట్‌లకు ఆటోమేటిక్‌గా అటాచ్ చేయబడదు)"</string>
+    <string name="long_traces_summary" msgid="419034282946761469">"డివైజ్‌ స్టోరేజ్‌లో నిరంతరం సేవ్ చేయబడుతుంది"</string>
+    <string name="long_traces_summary_betterbug" msgid="445546400875135624">"డివైజ్‌ స్టోరేజ్‌కు నిరంతరం సేవ్ చేయబడుతుంది (బగ్ రిపోర్ట్‌లకు ఆటోమేటిక్‌గా అటాచ్ చేయబడదు)"</string>
     <string name="max_long_trace_size" msgid="1943788179787181241">"అత్యధిక స్థితి గతి నిడివి సైజ్‌"</string>
     <string name="max_long_trace_duration" msgid="8009837944364246785">"అత్యధిక నిడివి ఉన్న స్థితిగతి పరిణామం"</string>
     <string name="two_hundred_mb" msgid="4950018549725084512">"200 MB"</string>
