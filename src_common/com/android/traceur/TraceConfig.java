@@ -30,11 +30,12 @@ public class TraceConfig implements Parcelable {
     private final boolean attachToBugreport;
     private final int maxLongTraceSizeMb;
     private final int maxLongTraceDurationMinutes;
+    private final boolean recordInputEvents;
     private final Set<String> tags;
 
     public TraceConfig(int bufferSizeKb, boolean winscope, boolean apps, boolean longTrace,
             boolean attachToBugreport, int maxLongTraceSizeMb, int maxLongTraceDurationMinutes,
-            Set<String> tags) {
+            boolean recordInputEvents, Set<String> tags) {
         this.bufferSizeKb = bufferSizeKb;
         this.winscope = winscope;
         this.apps = apps;
@@ -42,6 +43,7 @@ public class TraceConfig implements Parcelable {
         this.attachToBugreport = attachToBugreport;
         this.maxLongTraceSizeMb = maxLongTraceSizeMb;
         this.maxLongTraceDurationMinutes = maxLongTraceDurationMinutes;
+        this.recordInputEvents = recordInputEvents;
         this.tags = tags;
     }
 
@@ -54,6 +56,7 @@ public class TraceConfig implements Parcelable {
             options.attachToBugreport,
             options.maxLongTraceSizeMb,
             options.maxLongTraceDurationMinutes,
+            options.recordInputEvents,
             tags
         );
     }
@@ -66,7 +69,8 @@ public class TraceConfig implements Parcelable {
             longTrace,
             attachToBugreport,
             maxLongTraceSizeMb,
-            maxLongTraceDurationMinutes
+            maxLongTraceDurationMinutes,
+            recordInputEvents
         );
     }
 
@@ -98,6 +102,10 @@ public class TraceConfig implements Parcelable {
         return maxLongTraceDurationMinutes;
     }
 
+    public boolean getRecordInputEvents() {
+        return recordInputEvents;
+    }
+
     public Set<String> getTags() {
         return tags;
     }
@@ -116,6 +124,7 @@ public class TraceConfig implements Parcelable {
         parcel.writeBoolean(attachToBugreport);
         parcel.writeInt(maxLongTraceSizeMb);
         parcel.writeInt(maxLongTraceDurationMinutes);
+        parcel.writeBoolean(recordInputEvents);
         parcel.writeStringArray(tags.toArray(String[]::new));
     }
 
@@ -130,6 +139,7 @@ public class TraceConfig implements Parcelable {
                 parcel.readBoolean(),
                 parcel.readInt(),
                 parcel.readInt(),
+                parcel.readBoolean(),
                 Set.of(parcel.readStringArray())
             );
         }
@@ -148,6 +158,7 @@ public class TraceConfig implements Parcelable {
         public boolean attachToBugreport;
         public int maxLongTraceSizeMb;
         public int maxLongTraceDurationMinutes;
+        public boolean recordInputEvents;
         public Set<String> tags;
 
         public Builder(TraceConfig traceConfig) {
@@ -159,13 +170,14 @@ public class TraceConfig implements Parcelable {
                 traceConfig.getAttachToBugreport(),
                 traceConfig.getMaxLongTraceSizeMb(),
                 traceConfig.getMaxLongTraceDurationMinutes(),
+                traceConfig.getRecordInputEvents(),
                 traceConfig.getTags()
             );
         }
 
         private Builder(int bufferSizeKb, boolean winscope, boolean apps, boolean longTrace,
                 boolean attachToBugreport, int maxLongTraceSizeMb, int maxLongTraceDurationMinutes,
-                Set<String> tags) {
+                boolean recordInputEvents, Set<String> tags) {
             this.bufferSizeKb = bufferSizeKb;
             this.winscope = winscope;
             this.apps = apps;
@@ -173,12 +185,13 @@ public class TraceConfig implements Parcelable {
             this.attachToBugreport = attachToBugreport;
             this.maxLongTraceSizeMb = maxLongTraceSizeMb;
             this.maxLongTraceDurationMinutes = maxLongTraceDurationMinutes;
+            this.recordInputEvents = recordInputEvents;
             this.tags = tags;
         }
 
         public TraceConfig build() {
             return new TraceConfig(bufferSizeKb, winscope, apps, longTrace, attachToBugreport,
-                    maxLongTraceSizeMb, maxLongTraceDurationMinutes, tags);
+                    maxLongTraceSizeMb, maxLongTraceDurationMinutes, recordInputEvents, tags);
         }
     }
 }

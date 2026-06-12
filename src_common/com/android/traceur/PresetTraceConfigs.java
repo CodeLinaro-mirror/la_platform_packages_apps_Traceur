@@ -107,10 +107,11 @@ public class PresetTraceConfigs {
         public final boolean attachToBugreport;
         public final int maxLongTraceSizeMb;
         public final int maxLongTraceDurationMinutes;
+        public final boolean recordInputEvents;
 
         public TraceOptions(int bufferSizeKb, boolean winscope, boolean apps, boolean longTrace,
                 boolean attachToBugreport, int maxLongTraceSizeMb,
-                int maxLongTraceDurationMinutes) {
+                int maxLongTraceDurationMinutes, boolean recordInputEvents) {
             this.bufferSizeKb = bufferSizeKb;
             this.winscope = winscope;
             this.apps = apps;
@@ -118,6 +119,14 @@ public class PresetTraceConfigs {
             this.attachToBugreport = attachToBugreport;
             this.maxLongTraceSizeMb = maxLongTraceSizeMb;
             this.maxLongTraceDurationMinutes = maxLongTraceDurationMinutes;
+            this.recordInputEvents = recordInputEvents;
+        }
+
+        public TraceOptions(int bufferSizeKb, boolean winscope, boolean apps, boolean longTrace,
+                boolean attachToBugreport, int maxLongTraceSizeMb,
+                int maxLongTraceDurationMinutes) {
+            this(bufferSizeKb, winscope, apps, longTrace, attachToBugreport, maxLongTraceSizeMb,
+                    maxLongTraceDurationMinutes, false);
         }
     }
 

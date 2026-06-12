@@ -111,8 +111,8 @@ public class PerfettoUtils {
     }
 
     public boolean traceStart(Collection<String> tags, int bufferSizeKb, boolean winscope,
-            boolean apps, boolean longTrace, boolean attachToBugreport, int maxLongTraceSizeMb,
-            int maxLongTraceDurationMinutes) {
+            boolean inputEvents, boolean apps, boolean longTrace, boolean attachToBugreport,
+            int maxLongTraceSizeMb, int maxLongTraceDurationMinutes) {
         if (isTracingOn()) {
             Log.e(TAG, "Attempting to start perfetto trace but trace is already in progress");
             return false;
@@ -151,7 +151,8 @@ public class PerfettoUtils {
         appendPackagesListConfig(config);
         appendStatsdConfig(config, tags);
         appendProcStatsConfig(config, tags, /* targetBuffer = */ 1);
-        appendAdditionalDataSources(config, tags, winscope, longTrace, /* targetBuffer = */ 1);
+        appendAdditionalDataSources(config, tags, winscope, inputEvents, longTrace,
+                /* targetBuffer = */ 1);
 
         return startPerfettoWithTextConfig(config.toString());
     }
@@ -615,7 +616,7 @@ public class PerfettoUtils {
 
     // Appends additional data sources to the specified extra buffer based on enabled trace tags.
     private void appendAdditionalDataSources(StringBuilder config, Collection<String> tags,
-            boolean winscope, boolean longTrace, int targetBuffer) {
+            boolean winscope, boolean inputEvents, boolean longTrace, int targetBuffer) {
         if (tags.contains(POWER_TAG)) {
             config.append("data_sources: {\n")
                 .append("  config { \n")
@@ -789,6 +790,8 @@ public class PerfettoUtils {
                 .append("  }\n")
                 .append("}\n");
 
+            // TODO(b/394861376): when inputEvents is true, also widen the rules to enable complete
+            // tracing in more circumstances, since we have user consent.
             config.append("data_sources {\n")
                 .append("  config {\n")
                 .append("    name: \"android.input.inputevent\"\n")
@@ -810,6 +813,7 @@ public class PerfettoUtils {
                 .append("      rules {\n")
                 .append("        trace_level: TRACE_LEVEL_REDACTED\n")
                 .append("      }\n")
+                .append("      trace_evdev_events: " + inputEvents + "\n")
                 .append("      trace_dispatcher_input_events: true\n")
                 .append("      trace_dispatcher_window_dispatch: true\n")
                 .append("    }\n")

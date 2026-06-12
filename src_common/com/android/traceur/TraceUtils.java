@@ -74,6 +74,7 @@ public class TraceUtils {
             config.getTags(),
             config.getBufferSizeKb(),
             config.getWinscope(),
+            config.getRecordInputEvents(),
             config.getApps(),
             config.getLongTrace(),
             config.getAttachToBugreport(),
@@ -83,9 +84,10 @@ public class TraceUtils {
     }
 
     public static boolean traceStart(Collection<String> tags,
-            int bufferSizeKb, boolean winscope, boolean apps, boolean longTrace,
-            boolean attachToBugreport, int maxLongTraceSizeMb, int maxLongTraceDurationMinutes) {
-        return mTraceEngine.traceStart(tags, bufferSizeKb, winscope, apps, longTrace,
+            int bufferSizeKb, boolean winscope, boolean inputEvents, boolean apps,
+            boolean longTrace, boolean attachToBugreport, int maxLongTraceSizeMb,
+            int maxLongTraceDurationMinutes) {
+        return mTraceEngine.traceStart(tags, bufferSizeKb, winscope, inputEvents, apps, longTrace,
                 attachToBugreport, maxLongTraceSizeMb, maxLongTraceDurationMinutes);
     }
 
