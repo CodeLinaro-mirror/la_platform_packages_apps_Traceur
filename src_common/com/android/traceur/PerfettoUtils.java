@@ -645,6 +645,7 @@ public class PerfettoUtils {
                 .append("      meminfo_period_ms: 1000\n")
                 .append("      psi_period_ms: 1000\n")
                 .append("      vmstat_period_ms: 1000\n")
+                .append("      buddyinfo_period_ms: 1000\n")
                 .append("    }\n")
                 .append("  }\n")
                 .append("}\n");
