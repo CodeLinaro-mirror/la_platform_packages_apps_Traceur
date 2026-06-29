@@ -65,7 +65,7 @@ public class PerfettoUtils {
     // ratio of (BUFFER_SIZE_RATIO - 1) to 1.
     private static final int BUFFER_SIZE_RATIO = 8;
 
-    private static final int SYSTEM_INFO_BUFFER_SIZE_KB = 512;
+    private static final int SYSTEM_INFO_BUFFER_SIZE_KB = 1024;
 
     // atrace trace categories that will result in added data sources in the Perfetto config.
     private static final String CAMERA_TAG = "camera";
@@ -149,6 +149,7 @@ public class PerfettoUtils {
 
         appendSystemPropertyConfig(config, tags);
         appendPackagesListConfig(config);
+        appendAflagsConfig(config);
         appendStatsdConfig(config, tags);
         appendProcStatsConfig(config, tags, /* targetBuffer = */ 1);
         appendAdditionalDataSources(config, tags, winscope, inputEvents, longTrace,
@@ -164,6 +165,15 @@ public class PerfettoUtils {
                 .append("    target_buffer: 2\n")
                 .append("  }\n")
                 .append("}\n");
+    }
+
+    private void appendAflagsConfig(StringBuilder config) {
+        config.append("data_sources: {\n")
+            .append("  config { \n")
+            .append("    name: \"android.aflags\"\n")
+            .append("    target_buffer: 2\n")
+            .append("  }\n")
+            .append("}\n");
     }
 
     private void appendSystemPropertyConfig(StringBuilder config, Collection<String> tags) {
