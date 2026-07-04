@@ -25,6 +25,7 @@ public class TraceConfig implements Parcelable {
 
     private final int bufferSizeKb;
     private final boolean winscope;
+    private final boolean displayVideo;
     private final boolean apps;
     private final boolean longTrace;
     private final boolean attachToBugreport;
@@ -33,11 +34,12 @@ public class TraceConfig implements Parcelable {
     private final boolean recordInputEvents;
     private final Set<String> tags;
 
-    public TraceConfig(int bufferSizeKb, boolean winscope, boolean apps, boolean longTrace,
-            boolean attachToBugreport, int maxLongTraceSizeMb, int maxLongTraceDurationMinutes,
-            boolean recordInputEvents, Set<String> tags) {
+    public TraceConfig(int bufferSizeKb, boolean winscope, boolean displayVideo, boolean apps,
+            boolean longTrace, boolean attachToBugreport, int maxLongTraceSizeMb,
+            int maxLongTraceDurationMinutes, boolean recordInputEvents, Set<String> tags) {
         this.bufferSizeKb = bufferSizeKb;
         this.winscope = winscope;
+        this.displayVideo = displayVideo;
         this.apps = apps;
         this.longTrace = longTrace;
         this.attachToBugreport = attachToBugreport;
@@ -47,10 +49,18 @@ public class TraceConfig implements Parcelable {
         this.tags = tags;
     }
 
+    public TraceConfig(int bufferSizeKb, boolean winscope, boolean apps, boolean longTrace,
+            boolean attachToBugreport, int maxLongTraceSizeMb, int maxLongTraceDurationMinutes,
+            boolean recordInputEvents, Set<String> tags) {
+        this(bufferSizeKb, winscope, false, apps, longTrace, attachToBugreport,
+                maxLongTraceSizeMb, maxLongTraceDurationMinutes, recordInputEvents, tags);
+    }
+
     public TraceConfig(PresetTraceConfigs.TraceOptions options, Set<String> tags) {
         this(
             options.bufferSizeKb,
             options.winscope,
+            options.displayVideo,
             options.apps,
             options.longTrace,
             options.attachToBugreport,
@@ -65,6 +75,7 @@ public class TraceConfig implements Parcelable {
         return new PresetTraceConfigs.TraceOptions(
             bufferSizeKb,
             winscope,
+            displayVideo,
             apps,
             longTrace,
             attachToBugreport,
@@ -80,6 +91,10 @@ public class TraceConfig implements Parcelable {
 
     public boolean getWinscope() {
         return winscope;
+    }
+
+    public boolean getDisplayVideo() {
+        return displayVideo;
     }
 
     public boolean getApps() {
@@ -119,6 +134,7 @@ public class TraceConfig implements Parcelable {
     public void writeToParcel(Parcel parcel, int i) {
         parcel.writeInt(bufferSizeKb);
         parcel.writeBoolean(winscope);
+        parcel.writeBoolean(displayVideo);
         parcel.writeBoolean(apps);
         parcel.writeBoolean(longTrace);
         parcel.writeBoolean(attachToBugreport);
@@ -133,6 +149,7 @@ public class TraceConfig implements Parcelable {
         public TraceConfig createFromParcel(Parcel parcel) {
             return new TraceConfig(
                 parcel.readInt(),
+                parcel.readBoolean(),
                 parcel.readBoolean(),
                 parcel.readBoolean(),
                 parcel.readBoolean(),
@@ -153,6 +170,7 @@ public class TraceConfig implements Parcelable {
     public static class Builder {
         public int bufferSizeKb;
         public boolean winscope;
+        public boolean displayVideo;
         public boolean apps;
         public boolean longTrace;
         public boolean attachToBugreport;
@@ -165,6 +183,7 @@ public class TraceConfig implements Parcelable {
             this(
                 traceConfig.getBufferSizeKb(),
                 traceConfig.getWinscope(),
+                traceConfig.getDisplayVideo(),
                 traceConfig.getApps(),
                 traceConfig.getLongTrace(),
                 traceConfig.getAttachToBugreport(),
@@ -175,11 +194,12 @@ public class TraceConfig implements Parcelable {
             );
         }
 
-        private Builder(int bufferSizeKb, boolean winscope, boolean apps, boolean longTrace,
-                boolean attachToBugreport, int maxLongTraceSizeMb, int maxLongTraceDurationMinutes,
-                boolean recordInputEvents, Set<String> tags) {
+        private Builder(int bufferSizeKb, boolean winscope, boolean displayVideo, boolean apps,
+                boolean longTrace, boolean attachToBugreport, int maxLongTraceSizeMb,
+                int maxLongTraceDurationMinutes, boolean recordInputEvents, Set<String> tags) {
             this.bufferSizeKb = bufferSizeKb;
             this.winscope = winscope;
+            this.displayVideo = displayVideo;
             this.apps = apps;
             this.longTrace = longTrace;
             this.attachToBugreport = attachToBugreport;
@@ -190,8 +210,9 @@ public class TraceConfig implements Parcelable {
         }
 
         public TraceConfig build() {
-            return new TraceConfig(bufferSizeKb, winscope, apps, longTrace, attachToBugreport,
-                    maxLongTraceSizeMb, maxLongTraceDurationMinutes, recordInputEvents, tags);
+            return new TraceConfig(bufferSizeKb, winscope, displayVideo, apps, longTrace,
+                    attachToBugreport, maxLongTraceSizeMb, maxLongTraceDurationMinutes,
+                    recordInputEvents, tags);
         }
     }
 }

@@ -67,6 +67,12 @@ public class PerfettoUtils {
 
     private static final int SYSTEM_INFO_BUFFER_SIZE_KB = 1024;
 
+    // Dedicated buffer for the (large, opt-in) android.display.video data source. Appended
+    // only when that option is enabled, so the default trace configuration is unchanged.
+    private static final int DISPLAY_VIDEO_BUFFER_SIZE_KB = 32 * 1024;
+    private static final String DISPLAY_VIDEO_BUFFER_NAME = "display_video";
+    public static final String DISPLAY_VIDEO_DATA_SOURCE_NAME = "android.display.video";
+
     // atrace trace categories that will result in added data sources in the Perfetto config.
     private static final String CAMERA_TAG = "camera";
     private static final String GFX_TAG = "gfx";
@@ -111,8 +117,8 @@ public class PerfettoUtils {
     }
 
     public boolean traceStart(Collection<String> tags, int bufferSizeKb, boolean winscope,
-            boolean inputEvents, boolean apps, boolean longTrace, boolean attachToBugreport,
-            int maxLongTraceSizeMb, int maxLongTraceDurationMinutes) {
+            boolean displayVideo, boolean inputEvents, boolean apps, boolean longTrace,
+            boolean attachToBugreport, int maxLongTraceSizeMb, int maxLongTraceDurationMinutes) {
         if (isTracingOn()) {
             Log.e(TAG, "Attempting to start perfetto trace but trace is already in progress");
             return false;
@@ -145,6 +151,12 @@ public class PerfettoUtils {
         // list.
         appendTraceBuffer(config, SYSTEM_INFO_BUFFER_SIZE_KB);
 
+        // Named buffer for display video (`display_video`). Appended only when the
+        // opt-in is enabled, so the default configuration (video off) is byte-for-byte unchanged.
+        if (displayVideo && perfettoDataSourceExists(DISPLAY_VIDEO_DATA_SOURCE_NAME)) {
+            appendTraceBuffer(config, DISPLAY_VIDEO_BUFFER_SIZE_KB, DISPLAY_VIDEO_BUFFER_NAME);
+        }
+
         appendFtraceConfig(config, tags, apps);
 
         appendSystemPropertyConfig(config, tags);
@@ -152,7 +164,7 @@ public class PerfettoUtils {
         appendAflagsConfig(config);
         appendStatsdConfig(config, tags);
         appendProcStatsConfig(config, tags, /* targetBuffer = */ 1);
-        appendAdditionalDataSources(config, tags, winscope, inputEvents, longTrace,
+        appendAdditionalDataSources(config, tags, winscope, displayVideo, inputEvents, longTrace,
                 /* targetBuffer = */ 1);
 
         return startPerfettoWithTextConfig(config.toString());
@@ -337,14 +349,13 @@ public class PerfettoUtils {
         }
     }
 
-    public static TreeMap<String,String> perfettoListCategories() {
+    // Queries traced for its current service state. Shared by perfettoListCategories()
+    // and perfettoDataSourceExists().
+    private static TracingServiceState queryTracingServiceState() {
         String cmd = "perfetto --query-raw";
 
-        Log.v(TAG, "Listing tags: " + cmd);
+        Log.v(TAG, "Querying service state: " + cmd);
         try {
-
-            TreeMap<String, String> result = new TreeMap<>();
-
             // execWithTimeout() cannot be used because stdout must be consumed before the process
             // is terminated.
             Process perfetto = TraceUtils.exec(cmd, null, false);
@@ -353,35 +364,58 @@ public class PerfettoUtils {
 
             // Destroy the perfetto process if it times out.
             if (!perfetto.waitFor(LIST_TIMEOUT_MS, TimeUnit.MILLISECONDS)) {
-                Log.e(TAG, "perfettoListCategories timed out after " + LIST_TIMEOUT_MS + " ms.");
+                Log.e(TAG, "queryTracingServiceState timed out after " + LIST_TIMEOUT_MS + " ms.");
                 perfetto.destroyForcibly();
-                return result;
+                return null;
             }
 
             // The perfetto process completed and failed, but does not need to be destroyed.
             if (perfetto.exitValue() != 0) {
-                Log.e(TAG, "perfettoListCategories failed with: " + perfetto.exitValue());
+                Log.e(TAG, "queryTracingServiceState failed with: " + perfetto.exitValue());
             }
 
-            List<AtraceCategory> categories = null;
-
-            for (DataSource dataSource : serviceState.getDataSourcesList()) {
-                DataSourceDescriptor dataSrcDescriptor = dataSource.getDsDescriptor();
-                if (dataSrcDescriptor.getName().equals("linux.ftrace")){
-                    categories = dataSrcDescriptor.getFtraceDescriptor().getAtraceCategoriesList();
-                    break;
-                }
-            }
-
-            if (categories != null) {
-                for (AtraceCategory category : categories) {
-                    result.put(category.getName(), category.getDescription());
-                }
-            }
-            return result;
+            return serviceState;
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
+    }
+
+    public static TreeMap<String,String> perfettoListCategories() {
+        TreeMap<String, String> result = new TreeMap<>();
+
+        TracingServiceState serviceState = queryTracingServiceState();
+        if (serviceState == null) {
+            return result;
+        }
+
+        List<AtraceCategory> categories = null;
+        for (DataSource dataSource : serviceState.getDataSourcesList()) {
+            DataSourceDescriptor dataSrcDescriptor = dataSource.getDsDescriptor();
+            if (dataSrcDescriptor.getName().equals("linux.ftrace")) {
+                categories = dataSrcDescriptor.getFtraceDescriptor().getAtraceCategoriesList();
+                break;
+            }
+        }
+
+        if (categories != null) {
+            for (AtraceCategory category : categories) {
+                result.put(category.getName(), category.getDescription());
+            }
+        }
+        return result;
+    }
+
+    public static boolean perfettoDataSourceExists(String name) {
+        TracingServiceState serviceState = queryTracingServiceState();
+        if (serviceState == null) {
+            return false;
+        }
+        for (DataSource dataSource : serviceState.getDataSourcesList()) {
+            if (dataSource.getDsDescriptor().getName().equals(name)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // Starts Perfetto with the provided config string.
@@ -497,12 +531,19 @@ public class PerfettoUtils {
     }
 
     // Specifies an additional buffer of size bufferSizeKb. Data sources can reference specific
-    // buffers in the order that they are added by this method.
+    // buffers in the order that they are added by this method, or by name if specified.
     private void appendTraceBuffer(StringBuilder config, int bufferSizeKb) {
+        appendTraceBuffer(config, bufferSizeKb, null);
+    }
+
+    private void appendTraceBuffer(StringBuilder config, int bufferSizeKb, String name) {
         config.append("buffers {\n")
             .append("  size_kb: " + bufferSizeKb + "\n")
-            .append("  fill_policy: RING_BUFFER\n")
-            .append("}\n");
+            .append("  fill_policy: RING_BUFFER\n");
+        if (name != null) {
+            config.append("  name: \"" + name + "\"\n");
+        }
+        config.append("}\n");
     }
 
     // Appends ftrace-related data sources to buffer 0 (linux.ftrace, android.gpu.memory).
@@ -626,7 +667,16 @@ public class PerfettoUtils {
 
     // Appends additional data sources to the specified extra buffer based on enabled trace tags.
     private void appendAdditionalDataSources(StringBuilder config, Collection<String> tags,
-            boolean winscope, boolean inputEvents, boolean longTrace, int targetBuffer) {
+            boolean winscope, boolean displayVideo, boolean inputEvents, boolean longTrace,
+            int targetBuffer) {
+        if (displayVideo && perfettoDataSourceExists(DISPLAY_VIDEO_DATA_SOURCE_NAME)) {
+            config.append("data_sources: {\n")
+                .append("  config {\n")
+                .append("    name: \"" + DISPLAY_VIDEO_DATA_SOURCE_NAME + "\"\n")
+                .append("    target_buffer_name: \"" + DISPLAY_VIDEO_BUFFER_NAME + "\"\n")
+                .append("  }\n")
+                .append("}\n");
+        }
         if (tags.contains(POWER_TAG)) {
             config.append("data_sources: {\n")
                 .append("  config { \n")

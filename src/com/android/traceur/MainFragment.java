@@ -486,5 +486,9 @@ public class MainFragment extends PreferenceFragment {
         if (intent.resolveActivity(packageManager) == null) {
             findPreference("trace_link_button").setVisible(false);
         }
+
+        findPreference(getString(R.string.pref_key_display_video))
+                .setVisible(PerfettoUtils.perfettoDataSourceExists(
+                        TraceUtils.DISPLAY_VIDEO_DATA_SOURCE_NAME));
     }
 }

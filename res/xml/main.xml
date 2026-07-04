@@ -49,6 +49,11 @@
             android:summary="@string/winscope_tracing_summary"
             android:defaultValue="false" />
         <androidx.preference.SwitchPreference
+            android:key="@string/pref_key_display_video"
+            android:title="@string/display_video_tracing"
+            android:summary="@string/display_video_tracing_summary"
+            android:defaultValue="false" />
+        <androidx.preference.SwitchPreference
             android:key="@string/pref_key_apps"
             android:title="@string/trace_debuggable_applications"
             android:defaultValue="true" />
