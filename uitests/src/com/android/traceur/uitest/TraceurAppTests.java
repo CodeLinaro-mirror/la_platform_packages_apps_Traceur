@@ -124,6 +124,7 @@ public class TraceurAppTests {
             "Record trace",
             "Record CPU profile",
             "Collect Winscope traces",
+            "Record display video",
             "Trace debuggable applications",
             "Categories",
             "Restore default categories",

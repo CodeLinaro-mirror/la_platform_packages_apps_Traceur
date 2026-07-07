@@ -54,6 +54,8 @@ public class TraceUtils {
     static final String TAG = "Traceur";
 
     public static final String TRACE_DIRECTORY = "/data/local/traces/";
+    public static final String DISPLAY_VIDEO_DATA_SOURCE_NAME =
+            PerfettoUtils.DISPLAY_VIDEO_DATA_SOURCE_NAME;
 
     private static PerfettoUtils mTraceEngine = new PerfettoUtils();
 
@@ -74,6 +76,7 @@ public class TraceUtils {
             config.getTags(),
             config.getBufferSizeKb(),
             config.getWinscope(),
+            config.getDisplayVideo(),
             config.getRecordInputEvents(),
             config.getApps(),
             config.getLongTrace(),
@@ -84,11 +87,12 @@ public class TraceUtils {
     }
 
     public static boolean traceStart(Collection<String> tags,
-            int bufferSizeKb, boolean winscope, boolean inputEvents, boolean apps,
-            boolean longTrace, boolean attachToBugreport, int maxLongTraceSizeMb,
+            int bufferSizeKb, boolean winscope, boolean displayVideo, boolean inputEvents,
+            boolean apps, boolean longTrace, boolean attachToBugreport, int maxLongTraceSizeMb,
             int maxLongTraceDurationMinutes) {
-        return mTraceEngine.traceStart(tags, bufferSizeKb, winscope, inputEvents, apps, longTrace,
-                attachToBugreport, maxLongTraceSizeMb, maxLongTraceDurationMinutes);
+        return mTraceEngine.traceStart(tags, bufferSizeKb, winscope, displayVideo, inputEvents,
+                apps, longTrace, attachToBugreport, maxLongTraceSizeMb,
+                maxLongTraceDurationMinutes);
     }
 
     public static boolean stackSampleStart(boolean attachToBugreport) {
@@ -130,6 +134,7 @@ public class TraceUtils {
         categories.put("mq", "messagequeue tracing");
         return categories;
     }
+
 
     public static void clearSavedTraces() {
         String cmd = "rm -rf " + TRACE_DIRECTORY + "trace-*.*trace " +

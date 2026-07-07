@@ -102,6 +102,7 @@ public class PresetTraceConfigs {
     public static class TraceOptions {
         public final int bufferSizeKb;
         public final boolean winscope;
+        public final boolean displayVideo;
         public final boolean apps;
         public final boolean longTrace;
         public final boolean attachToBugreport;
@@ -109,11 +110,12 @@ public class PresetTraceConfigs {
         public final int maxLongTraceDurationMinutes;
         public final boolean recordInputEvents;
 
-        public TraceOptions(int bufferSizeKb, boolean winscope, boolean apps, boolean longTrace,
-                boolean attachToBugreport, int maxLongTraceSizeMb,
+        public TraceOptions(int bufferSizeKb, boolean winscope, boolean displayVideo, boolean apps,
+                boolean longTrace, boolean attachToBugreport, int maxLongTraceSizeMb,
                 int maxLongTraceDurationMinutes, boolean recordInputEvents) {
             this.bufferSizeKb = bufferSizeKb;
             this.winscope = winscope;
+            this.displayVideo = displayVideo;
             this.apps = apps;
             this.longTrace = longTrace;
             this.attachToBugreport = attachToBugreport;
@@ -124,9 +126,16 @@ public class PresetTraceConfigs {
 
         public TraceOptions(int bufferSizeKb, boolean winscope, boolean apps, boolean longTrace,
                 boolean attachToBugreport, int maxLongTraceSizeMb,
+                int maxLongTraceDurationMinutes, boolean recordInputEvents) {
+            this(bufferSizeKb, winscope, false, apps, longTrace, attachToBugreport,
+                    maxLongTraceSizeMb, maxLongTraceDurationMinutes, recordInputEvents);
+        }
+
+        public TraceOptions(int bufferSizeKb, boolean winscope, boolean apps, boolean longTrace,
+                boolean attachToBugreport, int maxLongTraceSizeMb,
                 int maxLongTraceDurationMinutes) {
-            this(bufferSizeKb, winscope, apps, longTrace, attachToBugreport, maxLongTraceSizeMb,
-                    maxLongTraceDurationMinutes, false);
+            this(bufferSizeKb, winscope, false, apps, longTrace, attachToBugreport,
+                    maxLongTraceSizeMb, maxLongTraceDurationMinutes, false);
         }
     }
 

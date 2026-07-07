@@ -170,6 +170,8 @@ public class Receiver extends BroadcastReceiver {
                 boolean winscopeTracing = prefs.getBoolean(
                     context.getString(R.string.pref_key_winscope),
                         false);
+                boolean displayVideoTracing = prefs.getBoolean(
+                    context.getString(R.string.pref_key_display_video), false);
                 boolean appTracing = prefs.getBoolean(context.getString(R.string.pref_key_apps), true);
                 boolean longTrace = prefs.getBoolean(context.getString(R.string.pref_key_long_traces), true);
 
@@ -181,8 +183,9 @@ public class Receiver extends BroadcastReceiver {
                     prefs.getString(context.getString(R.string.pref_key_max_long_trace_duration),
                         context.getString(R.string.default_long_trace_duration)));
 
-                TraceService.startTracing(context, activeAvailableTags, bufferSize, winscopeTracing,
-                    appTracing, longTrace, maxLongTraceSize, maxLongTraceDuration);
+                TraceService.startTracing(context, activeAvailableTags, bufferSize,
+                        winscopeTracing, displayVideoTracing, appTracing, longTrace,
+                        maxLongTraceSize, maxLongTraceDuration);
             } else {
                 TraceService.stopTracing(context);
             }

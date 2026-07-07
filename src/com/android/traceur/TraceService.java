@@ -59,6 +59,7 @@ public class TraceService extends IntentService {
     private static String INTENT_EXTRA_TAGS = "tags";
     private static String INTENT_EXTRA_BUFFER = "buffer";
     private static String INTENT_EXTRA_WINSCOPE = "winscope";
+    private static String INTENT_EXTRA_DISPLAY_VIDEO = "display_video";
     private static String INTENT_EXTRA_APPS = "apps";
     private static String INTENT_EXTRA_LONG_TRACE = "long_trace";
     private static String INTENT_EXTRA_LONG_TRACE_SIZE = "long_trace_size";
@@ -70,13 +71,15 @@ public class TraceService extends IntentService {
     private static int SAVING_TRACE_NOTIFICATION = 2;
 
     public static void startTracing(final Context context,
-            Collection<String> tags, int bufferSizeKb, boolean winscope, boolean apps,
-            boolean longTrace, int maxLongTraceSizeMb, int maxLongTraceDurationMinutes) {
+            Collection<String> tags, int bufferSizeKb, boolean winscope, boolean displayVideo,
+            boolean apps, boolean longTrace, int maxLongTraceSizeMb,
+            int maxLongTraceDurationMinutes) {
         Intent intent = new Intent(context, TraceService.class);
         intent.setAction(INTENT_ACTION_START_TRACING);
         intent.putExtra(INTENT_EXTRA_TAGS, new ArrayList(tags));
         intent.putExtra(INTENT_EXTRA_BUFFER, bufferSizeKb);
         intent.putExtra(INTENT_EXTRA_WINSCOPE, winscope);
+        intent.putExtra(INTENT_EXTRA_DISPLAY_VIDEO, displayVideo);
         intent.putExtra(INTENT_EXTRA_APPS, apps);
         intent.putExtra(INTENT_EXTRA_LONG_TRACE, longTrace);
         intent.putExtra(INTENT_EXTRA_LONG_TRACE_SIZE, maxLongTraceSizeMb);
@@ -146,6 +149,7 @@ public class TraceService extends IntentService {
                 intent.getIntExtra(INTENT_EXTRA_BUFFER,
                     Integer.parseInt(context.getString(R.string.default_buffer_size))),
                 intent.getBooleanExtra(INTENT_EXTRA_WINSCOPE, false),
+                intent.getBooleanExtra(INTENT_EXTRA_DISPLAY_VIDEO, false),
                 intent.getBooleanExtra(INTENT_EXTRA_APPS, false),
                 intent.getBooleanExtra(INTENT_EXTRA_LONG_TRACE, false),
                 intent.getIntExtra(INTENT_EXTRA_LONG_TRACE_SIZE,
@@ -185,8 +189,8 @@ public class TraceService extends IntentService {
     }
 
     private void startTracingInternal(Collection<String> tags, int bufferSizeKb,
-            boolean winscopeTracing, boolean appTracing, boolean longTrace, int maxLongTraceSizeMb,
-            int maxLongTraceDurationMinutes) {
+            boolean winscopeTracing, boolean displayVideoTracing, boolean appTracing,
+            boolean longTrace, int maxLongTraceSizeMb, int maxLongTraceDurationMinutes) {
         Context context = getApplicationContext();
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 
@@ -208,9 +212,9 @@ public class TraceService extends IntentService {
         startForeground(TRACE_NOTIFICATION, notification.build(),
                 FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
 
-        if (TraceUtils.traceStart(tags, bufferSizeKb, winscopeTracing, /* inputEvents = */ false,
-                appTracing, longTrace, attachToBugreport, maxLongTraceSizeMb,
-                maxLongTraceDurationMinutes)) {
+        if (TraceUtils.traceStart(tags, bufferSizeKb, winscopeTracing, displayVideoTracing,
+                /* inputEvents = */ false, appTracing, longTrace, attachToBugreport,
+                maxLongTraceSizeMb, maxLongTraceDurationMinutes)) {
             stopForeground(Service.STOP_FOREGROUND_DETACH);
         } else {
             // Starting the trace was unsuccessful, so ensure that tracing

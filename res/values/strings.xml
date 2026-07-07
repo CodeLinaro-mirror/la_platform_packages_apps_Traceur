@@ -36,6 +36,8 @@
     <!-- This is the text for a toggle that will let the user choose whether to include Winscope traces in the trace they are collecting. -->
     <string name="winscope_tracing">Collect Winscope traces</string>
     <string name="winscope_tracing_summary">Includes detailed UI telemetry data (can cause jank)</string>
+    <string name="display_video_tracing">Record display video</string>
+    <string name="display_video_tracing_summary">Captures encoded display frames (adds encoder overhead, can cause jank, and records screen contents)</string>
 
     <!-- This is the label for a toggle that will let the user choose whether to trace debuggable applications in the trace they are collecting. -->
     <string name="trace_debuggable_applications">Trace debuggable applications</string>
