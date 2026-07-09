@@ -171,34 +171,40 @@ public class PerfettoUtils {
     }
 
     private void appendPackagesListConfig(StringBuilder config) {
-            config.append("data_sources: {\n")
-                .append("  config { \n")
-                .append("    name: \"android.packages_list\"\n")
-                .append("    target_buffer: 2\n")
-                .append("  }\n")
-                .append("}\n");
+        config.append("""
+                data_sources: {
+                  config {
+                    name: "android.packages_list"
+                    target_buffer: 2
+                  }
+                }
+                """);
     }
 
     private void appendAflagsConfig(StringBuilder config) {
-        config.append("data_sources: {\n")
-            .append("  config { \n")
-            .append("    name: \"android.aflags\"\n")
-            .append("    target_buffer: 2\n")
-            .append("  }\n")
-            .append("}\n");
+        config.append("""
+                data_sources: {
+                  config {
+                    name: "android.aflags"
+                    target_buffer: 2
+                  }
+                }
+                """);
     }
 
     private void appendSystemPropertyConfig(StringBuilder config, Collection<String> tags) {
         if (tags.contains(WINDOW_MANAGER_TAG)) {
-            config.append("data_sources: {\n")
-                    .append("  config { \n")
-                    .append("    name: \"android.system_property\"\n")
-                    .append("    target_buffer: 0\n")
-                    .append("    android_system_property_config {\n")
-                    .append("      property_name: \"debug.tracing.desktop_mode_visible_tasks\"\n")
-                    .append("    }\n")
-                    .append("  }\n")
-                    .append("}\n");
+            config.append("""
+                    data_sources: {
+                      config {
+                        name: "android.system_property"
+                        target_buffer: 0
+                        android_system_property_config {
+                          property_name: "debug.tracing.desktop_mode_visible_tasks"
+                        }
+                      }
+                    }
+                    """);
         }
     }
 
@@ -211,19 +217,23 @@ public class PerfettoUtils {
         }
 
         if (rawPushAtomIds.size() > 0) {
-            config.append("data_sources: {\n")
-                    .append("  config { \n")
-                    .append("    name: \"android.statsd\"\n")
-                    .append("    target_buffer: 1\n")
-                    .append("    statsd_tracing_config {\n");
+            config.append("""
+                    data_sources: {
+                      config {
+                        name: "android.statsd"
+                        target_buffer: 1
+                        statsd_tracing_config {
+                    """);
 
             for (int id : rawPushAtomIds) {
                 config.append("      raw_push_atom_id: " + id + "\n");
             }
 
-            config.append("    }\n")
-                    .append("  }\n")
-                    .append("}\n");
+            config.append("""
+                        }
+                      }
+                    }
+                    """);
         }
     }
 
@@ -498,9 +508,11 @@ public class PerfettoUtils {
         config.append("notify_traceur: true\n");
 
         // Allow previous trace contents to be referenced instead of duplicating.
-        config.append("incremental_state_config {\n")
-            .append("  clear_period_ms: 15000\n")
-            .append("}\n");
+        config.append("""
+                incremental_state_config {
+                  clear_period_ms: 15000
+                }
+                """);
 
         // Add long/short trace-specific options.
         if (longTrace) {
@@ -524,10 +536,12 @@ public class PerfettoUtils {
 
         // Set priority boost to be applied to the traced process
         // (sched policy: default, priority: same as a foreground app)
-        config.append("priority_boost {\n")
-                .append("  policy: POLICY_SCHED_OTHER\n")
-                .append("  priority: 10\n")
-        .append("}\n");
+        config.append("""
+                priority_boost {
+                  policy: POLICY_SCHED_OTHER
+                  priority: 10
+                }
+                """);
     }
 
     // Specifies an additional buffer of size bufferSizeKb. Data sources can reference specific
@@ -537,9 +551,11 @@ public class PerfettoUtils {
     }
 
     private void appendTraceBuffer(StringBuilder config, int bufferSizeKb, String name) {
-        config.append("buffers {\n")
-            .append("  size_kb: " + bufferSizeKb + "\n")
-            .append("  fill_policy: RING_BUFFER\n");
+        config.append("""
+                buffers {
+                  size_kb: %d
+                  fill_policy: RING_BUFFER
+                """.formatted(bufferSizeKb));
         if (name != null) {
             config.append("  name: \"" + name + "\"\n");
         }
@@ -548,12 +564,14 @@ public class PerfettoUtils {
 
     // Appends ftrace-related data sources to buffer 0 (linux.ftrace, android.gpu.memory).
     private void appendFtraceConfig(StringBuilder config, Collection<String> tags, boolean apps) {
-        config.append("data_sources {\n")
-            .append("  config {\n")
-            .append("    name: \"linux.ftrace\"\n")
-            .append("    target_buffer: 0\n")
-            .append("    ftrace_config {\n")
-            .append("      symbolize_ksyms: true\n");
+        config.append("""
+                data_sources {
+                  config {
+                    name: "linux.ftrace"
+                    target_buffer: 0
+                    ftrace_config {
+                      symbolize_ksyms: true
+                """);
 
         for (String tag : tags) {
             // Tags are expected to be only letters, numbers, and underscores.
@@ -570,27 +588,33 @@ public class PerfettoUtils {
 
         // Request a dense encoding of the common sched events (sched_switch, sched_waking).
         if (tags.contains(SCHED_TAG)) {
-            config.append("      compact_sched {\n");
-            config.append("        enabled: true\n");
-            config.append("      }\n");
+            config.append("""
+                          compact_sched {
+                            enabled: true
+                          }
+                    """);
         }
 
         // These parameters affect only the kernel trace buffer size and how
         // frequently it gets moved into the userspace buffer defined above.
-        config.append("      buffer_size_kb: 16384\n")
-            .append("    }\n")
-            .append("  }\n")
-            .append("}\n")
-            .append("\n");
+        config.append("""
+                      buffer_size_kb: 16384
+                    }
+                  }
+                }
+
+                """);
 
         // Captures initial counter values, updates are captured in ftrace.
         if (tags.contains(MEMORY_TAG) || tags.contains(GFX_TAG)) {
-             config.append("data_sources: {\n")
-                .append("  config { \n")
-                .append("    name: \"android.gpu.memory\"\n")
-                .append("    target_buffer: 0\n")
-                .append("  }\n")
-                .append("}\n");
+            config.append("""
+                    data_sources: {
+                      config {
+                        name: "android.gpu.memory"
+                        target_buffer: 0
+                      }
+                    }
+                    """);
         }
     }
 
@@ -600,69 +624,80 @@ public class PerfettoUtils {
         boolean tagsContainsMemory = (tags != null) ? tags.contains(MEMORY_TAG) : false;
         // For process association. If the memory tag is enabled, poll periodically instead of just
         // once at the beginning.
-        config.append("data_sources {\n")
-            .append("  config {\n")
-            .append("    name: \"linux.process_stats\"\n")
-            .append("    target_buffer: " + targetBuffer + "\n")
-            .append("    process_stats_config {\n");
+        config.append("""
+                data_sources {
+                  config {
+                    name: "linux.process_stats"
+                    target_buffer: %d
+                    process_stats_config {
+                """.formatted(targetBuffer));
         if (tagsContainsMemory) {
             config.append("      proc_stats_poll_ms: 60000\n");
         } else {
             config.append("      scan_all_processes_on_start: true\n");
         }
-        config.append("    }\n")
-            .append("  }\n")
-            .append("}\n");
+        config.append("""
+                    }
+                  }
+                }
+                """);
     }
 
     // Appends the callstack-sampling data source. Sampling frequency is measured in Hz.
     private void appendLinuxPerfConfig(StringBuilder config, int targetBuffer) {
-        config.append("data_sources: {\n")
-            .append("  config {\n")
-            .append("    name: \"linux.perf\"\n")
-            .append("    target_buffer: " + targetBuffer + "\n")
-            .append("    perf_event_config {\n")
-            .append("      all_cpus: true\n")
-            .append("      sampling_frequency: 100\n")
-            .append("      callstack_sampling {\n")
-            .append("        scope {\n")
-            // These are known-bad processes that will crash when sampled.
-            .append("          exclude_pid: 0\n")
-            .append("          exclude_cmdline: \"msm_irqbalance\"\n")
-            .append("          exclude_cmdline: \"snapuserd\"\n")
-            .append("          exclude_cmdline: \"apexd\"\n")
-            .append("          exclude_cmdline: \"/vendor/bin/adsprpcd\"\n")
-            .append("          exclude_cmdline: \"/vendor/bin/cdsprpcd\"\n")
-            .append("        }\n")
-            .append("        kernel_frames: true\n")
-            .append("      }\n")
-            .append("    }\n")
-            .append("  }\n")
-            .append("}\n");
+        // PID 0 and the exclude_cmdlines are are known-bad processes that will crash when sampled.
+        config.append("""
+                data_sources: {
+                  config {
+                    name: "linux.perf"
+                    target_buffer: %d
+                    perf_event_config {
+                      all_cpus: true
+                      sampling_frequency: 100
+                      callstack_sampling {
+                        scope {
+                          exclude_pid: 0
+                          exclude_cmdline: "msm_irqbalance"
+                          exclude_cmdline: "snapuserd"
+                          exclude_cmdline: "apexd"
+                          exclude_cmdline: "/vendor/bin/adsprpcd"
+                          exclude_cmdline: "/vendor/bin/cdsprpcd"
+                        }
+                        kernel_frames: true
+                      }
+                    }
+                  }
+                }
+                """.formatted(targetBuffer));
     }
 
     // Appends the heap dump data source.
     private void appendAndroidJavaHprofConfig(StringBuilder config, Collection<String> processes,
             boolean continuousDump, int dumpIntervalSeconds, int targetBuffer) {
-        config.append("data_sources: {\n")
-            .append("  config: {\n")
-            .append("    name: \"android.java_hprof\"\n")
-            .append("    target_buffer: " + targetBuffer + "\n")
-            .append("    java_hprof_config: {\n");
+        config.append("""
+                data_sources: {
+                  config: {
+                    name: "android.java_hprof"
+                    target_buffer: %d
+                    java_hprof_config: {
+                """.formatted(targetBuffer));
         for (String process : processes) {
             config.append("      process_cmdline: \"" + process + "\"\n");
         }
         config.append("      dump_smaps: true\n");
         if (continuousDump) {
-            config.append("      continuous_dump_config: {\n")
-                .append("        dump_phase_ms: 0\n")
-                .append("        dump_interval_ms: "
-                        + (dumpIntervalSeconds * SECONDS_TO_MILLISECONDS) + "\n")
-                .append("      }\n");
+            config.append("""
+                          continuous_dump_config: {
+                            dump_phase_ms: 0
+                            dump_interval_ms: %d
+                          }
+                    """.formatted(dumpIntervalSeconds * SECONDS_TO_MILLISECONDS));
         }
-        config.append("    }\n")
-            .append("  }\n")
-            .append("}\n");
+        config.append("""
+                    }
+                  }
+                }
+                """);
     }
 
     // Appends additional data sources to the specified extra buffer based on enabled trace tags.
@@ -670,55 +705,65 @@ public class PerfettoUtils {
             boolean winscope, boolean displayVideo, boolean inputEvents, boolean longTrace,
             int targetBuffer) {
         if (displayVideo && perfettoDataSourceExists(DISPLAY_VIDEO_DATA_SOURCE_NAME)) {
-            config.append("data_sources: {\n")
-                .append("  config {\n")
-                .append("    name: \"" + DISPLAY_VIDEO_DATA_SOURCE_NAME + "\"\n")
-                .append("    target_buffer_name: \"" + DISPLAY_VIDEO_BUFFER_NAME + "\"\n")
-                .append("  }\n")
-                .append("}\n");
+            config.append("""
+                    data_sources: {
+                      config {
+                        name: "%s"
+                        target_buffer_name: "%s"
+                      }
+                    }
+                    """.formatted(DISPLAY_VIDEO_DATA_SOURCE_NAME, DISPLAY_VIDEO_BUFFER_NAME));
         }
         if (tags.contains(POWER_TAG)) {
-            config.append("data_sources: {\n")
-                .append("  config { \n")
-                .append("    name: \"android.power\"\n")
-                .append("    target_buffer: " + targetBuffer + "\n")
-                .append("    android_power_config {\n");
+            config.append("""
+                    data_sources: {
+                      config {
+                        name: "android.power"
+                        target_buffer: %d
+                        android_power_config {
+                    """.formatted(targetBuffer));
             if (longTrace) {
                 config.append("      battery_poll_ms: 5000\n");
             } else {
                 config.append("      battery_poll_ms: 1000\n");
             }
-            config.append("      collect_power_rails: true\n")
-                .append("      battery_counters: BATTERY_COUNTER_CAPACITY_PERCENT\n")
-                .append("      battery_counters: BATTERY_COUNTER_CHARGE\n")
-                .append("      battery_counters: BATTERY_COUNTER_CURRENT\n")
-                .append("    }\n")
-                .append("  }\n")
-                .append("}\n");
+            config.append("""
+                          collect_power_rails: true
+                          battery_counters: BATTERY_COUNTER_CAPACITY_PERCENT
+                          battery_counters: BATTERY_COUNTER_CHARGE
+                          battery_counters: BATTERY_COUNTER_CURRENT
+                        }
+                      }
+                    }
+                    """);
         }
 
         if (tags.contains(SYS_STATS_TAG)) {
-            config.append("data_sources: {\n")
-                .append("  config { \n")
-                .append("    name: \"linux.sys_stats\"\n")
-                .append("    target_buffer: " + targetBuffer + "\n")
-                .append("    sys_stats_config {\n")
-                .append("      meminfo_period_ms: 1000\n")
-                .append("      psi_period_ms: 1000\n")
-                .append("      vmstat_period_ms: 1000\n")
-                .append("      buddyinfo_period_ms: 1000\n")
-                .append("    }\n")
-                .append("  }\n")
-                .append("}\n");
+            config.append("""
+                    data_sources: {
+                      config {
+                        name: "linux.sys_stats"
+                        target_buffer: %d
+                        sys_stats_config {
+                          meminfo_period_ms: 1000
+                          psi_period_ms: 1000
+                          vmstat_period_ms: 1000
+                          buddyinfo_period_ms: 1000
+                        }
+                      }
+                    }
+                    """.formatted(targetBuffer));
         }
 
         if (tags.contains(LOG_TAG)) {
-            config.append("data_sources: {\n")
-                .append("  config {\n")
-                .append("    name: \"android.log\"\n")
-                .append("    target_buffer: " + targetBuffer + "\n")
-                .append("  }\n")
-                .append("}\n");
+            config.append("""
+                    data_sources: {
+                      config {
+                        name: "android.log"
+                        target_buffer: %d
+                      }
+                    }
+                    """.formatted(targetBuffer));
         }
 
         if (tags.contains(CPU_TAG)) {
@@ -726,34 +771,40 @@ public class PerfettoUtils {
         }
 
         if (tags.contains(GFX_TAG)) {
-            config.append("data_sources: {\n")
-                .append("  config { \n")
-                .append("    name: \"android.surfaceflinger.frametimeline\"\n")
-                .append("    target_buffer: " + targetBuffer + "\n")
-                .append("  }\n")
-                .append("}\n");
+            config.append("""
+                    data_sources: {
+                      config {
+                        name: "android.surfaceflinger.frametimeline"
+                        target_buffer: %d
+                      }
+                    }
+                    """.formatted(targetBuffer));
         }
 
         if (tags.contains(CAMERA_TAG)) {
-            config.append("data_sources: {\n")
-                .append("  config { \n")
-                .append("    name: \"android.hardware.camera\"\n")
-                .append("    target_buffer: " + targetBuffer + "\n")
-                .append("  }\n")
-                .append("}\n");
+            config.append("""
+                    data_sources: {
+                      config {
+                        name: "android.hardware.camera"
+                        target_buffer: %d
+                      }
+                    }
+                    """.formatted(targetBuffer));
         }
 
         if (tags.contains(NETWORK_TAG)) {
-            config.append("data_sources: {\n")
-                .append("  config { \n")
-                .append("    name: \"android.network_packets\"\n")
-                .append("    target_buffer: " + targetBuffer + "\n")
-                .append("    network_packet_trace_config {\n")
-                .append("      poll_ms: 250\n")
-                .append("    }\n")
-                .append("  }\n")
-                .append("}\n");
-       }
+            config.append("""
+                    data_sources: {
+                      config {
+                        name: "android.network_packets"
+                        target_buffer: %d
+                        network_packet_trace_config {
+                          poll_ms: 250
+                        }
+                      }
+                    }
+                    """.formatted(targetBuffer));
+        }
 
         // Also enable Chrome events when the WebView tag is enabled.
         if (tags.contains(WEBVIEW_TAG)) {
@@ -761,188 +812,193 @@ public class PerfettoUtils {
                 "\\\"record_mode\\\":\\\"record-continuously\\\"," +
                 "\\\"included_categories\\\":[\\\"*\\\"]" +
                 "}";
-            config.append("data_sources: {\n")
-                .append("  config {\n")
-                .append("    name: \"track_event\"\n")
-                .append("    target_buffer: " + targetBuffer + "\n")
-                .append("    chrome_config {\n")
-                .append("      trace_config: \"" + chromeTraceConfig + "\"\n")
-                .append("    }\n")
-                .append("    track_event_config {\n")
-                .append("      enabled_categories: \"*\"\n")
-                .append("      enabled_categories: \"__metadata\"\n")
-                .append("      timestamp_unit_multiplier: 1000\n")
-                .append("      filter_debug_annotations: false\n")
-                .append("      enable_thread_time_sampling: true\n")
-                .append("      filter_dynamic_event_names: false\n")
-                .append("    }\n")
-                .append("  }\n")
-                .append("}\n")
-                .append("data_sources: {\n")
-                .append("  config {\n")
-                .append("    name: \"org.chromium.trace_metadata\"\n")
-                .append("    target_buffer: " + targetBuffer + "\n")
-                .append("    chrome_config {\n")
-                .append("      trace_config: \"" + chromeTraceConfig + "\"\n")
-                .append("    }\n")
-                .append("  }\n")
-                .append("}\n");
+            config.append("""
+                    data_sources: {
+                      config {
+                        name: "track_event"
+                        target_buffer: %1$d
+                        chrome_config {
+                          trace_config: "%2$s"
+                        }
+                        track_event_config {
+                          enabled_categories: "*"
+                          enabled_categories: "__metadata"
+                          timestamp_unit_multiplier: 1000
+                          filter_debug_annotations: false
+                          enable_thread_time_sampling: true
+                          filter_dynamic_event_names: false
+                        }
+                      }
+                    }
+                    data_sources: {
+                      config {
+                        name: "org.chromium.trace_metadata"
+                        target_buffer: %1$d
+                        chrome_config {
+                          trace_config: "%2$s"
+                        }
+                      }
+                    }
+                    """.formatted(targetBuffer, chromeTraceConfig));
         }
 
         if (winscope) {
-            config.append("data_sources: {\n")
-                .append("  config {\n")
-                .append("    name: \"android.inputmethod\"\n")
-                .append("    target_buffer: " + targetBuffer + "\n")
-                .append("  }\n")
-                .append("}\n");
-
-            config.append("data_sources: {\n")
-                .append("  config {\n")
-                .append("    name: \"android.surfaceflinger.layers\"\n")
-                .append("    target_buffer: " + targetBuffer + "\n")
-                .append("    surfaceflinger_layers_config: {\n")
-                .append("      mode: MODE_ACTIVE\n")
-                .append("      trace_flags: TRACE_FLAG_INPUT\n")
-                .append("      trace_flags: TRACE_FLAG_COMPOSITION\n")
-                .append("      trace_flags: TRACE_FLAG_VIRTUAL_DISPLAYS\n")
-                .append("    }\n")
-                .append("  }\n")
-                .append("}\n");
-
-            config.append("data_sources: {\n")
-                .append("  config {\n")
-                .append("    name: \"android.surfaceflinger.transactions\"\n")
-                .append("    target_buffer: " + targetBuffer + "\n")
-                .append("    surfaceflinger_transactions_config: {\n")
-                .append("      mode: MODE_ACTIVE\n")
-                .append("    }\n")
-                .append("  }\n")
-                .append("}\n");
-
-            config.append("data_sources: {\n")
-                .append("  config {\n")
-                .append("    name: \"com.android.wm.shell.transition\"\n")
-                .append("    target_buffer: " + targetBuffer + "\n")
-                .append("  }\n")
-                .append("}\n");
-
-            config.append("data_sources: {\n")
-                .append("  config {\n")
-                .append("    name: \"android.protolog\"\n")
-                .append("    target_buffer: " + targetBuffer + "\n")
-                .append("    protolog_config: {\n")
-                .append("      tracing_mode: ENABLE_ALL\n")
-                .append("    }\n")
-                .append("  }\n")
-                .append("}\n");
-
-            config.append("data_sources: {\n")
-                .append("  config {\n")
-                .append("    name: \"android.viewcapture\"\n")
-                .append("    target_buffer: " + targetBuffer + "\n")
-                .append("  }\n")
-                .append("}\n");
-
-            config.append("data_sources: {\n")
-                .append("  config {\n")
-                .append("    name: \"android.windowmanager\"\n")
-                .append("    target_buffer: " + targetBuffer + "\n")
-                .append("  }\n")
-                .append("}\n");
+            config.append("""
+                    data_sources: {
+                      config {
+                        name: "android.inputmethod"
+                        target_buffer: %1$d
+                      }
+                    }
+                    data_sources: {
+                      config {
+                        name: "android.surfaceflinger.layers"
+                        target_buffer: %1$d
+                        surfaceflinger_layers_config: {
+                          mode: MODE_ACTIVE
+                          trace_flags: TRACE_FLAG_INPUT
+                          trace_flags: TRACE_FLAG_COMPOSITION
+                          trace_flags: TRACE_FLAG_VIRTUAL_DISPLAYS
+                        }
+                      }
+                    }
+                    data_sources: {
+                      config {
+                        name: "android.surfaceflinger.transactions"
+                        target_buffer: %1$d
+                        surfaceflinger_transactions_config: {
+                          mode: MODE_ACTIVE
+                        }
+                      }
+                    }
+                    data_sources: {
+                      config {
+                        name: "com.android.wm.shell.transition"
+                        target_buffer: %1$d
+                      }
+                    }
+                    data_sources: {
+                      config {
+                        name: "android.protolog"
+                        target_buffer: %1$d
+                        protolog_config: {
+                          tracing_mode: ENABLE_ALL
+                        }
+                      }
+                    }
+                    data_sources: {
+                      config {
+                        name: "android.viewcapture"
+                        target_buffer: %1$d
+                      }
+                    }
+                    data_sources: {
+                      config {
+                        name: "android.windowmanager"
+                        target_buffer: %1$d
+                      }
+                    }
+                    """.formatted(targetBuffer));
 
             if (inputEvents) {
                 // Because the user has explicitly enabled input tracing, record all input events
                 // except those going to secure windows.
-                config.append("data_sources {\n")
-                    .append("  config {\n")
-                    .append("    name: \"android.input.inputevent\"\n")
-                    .append("    target_buffer: 1\n")
-                    .append("    android_input_event_config {\n")
-                    .append("      mode: TRACE_MODE_USE_RULES\n")
-                    .append("      rules {\n")
-                    .append("        trace_level: TRACE_LEVEL_NONE\n")
-                    .append("        match_secure: true\n")
-                    .append("      }\n")
-                    .append("      rules {\n")
-                    .append("        trace_level: TRACE_LEVEL_COMPLETE\n")
-                    .append("      }\n")
-                    .append("      trace_evdev_events: true\n")
-                    .append("      trace_dispatcher_input_events: true\n")
-                    .append("      trace_dispatcher_window_dispatch: true\n")
-                    .append("    }\n")
-                    .append("  }\n")
-                    .append("}\n");
+                config.append("""
+                        data_sources {
+                          config {
+                            name: "android.input.inputevent"
+                            target_buffer: 1
+                            android_input_event_config {
+                              mode: TRACE_MODE_USE_RULES
+                              rules {
+                                trace_level: TRACE_LEVEL_NONE
+                                match_secure: true
+                              }
+                              rules {
+                                trace_level: TRACE_LEVEL_COMPLETE
+                              }
+                              trace_evdev_events: true
+                              trace_dispatcher_input_events: true
+                              trace_dispatcher_window_dispatch: true
+                            }
+                          }
+                        }
+                        """);
             } else {
-                config.append("data_sources {\n")
-                    .append("  config {\n")
-                    .append("    name: \"android.input.inputevent\"\n")
-                    .append("    target_buffer: 1\n")
-                    .append("    android_input_event_config {\n")
-                    .append("      mode: TRACE_MODE_USE_RULES\n")
-                    .append("      rules {\n")
-                    .append("        trace_level: TRACE_LEVEL_NONE\n")
-                    .append("        match_secure: true\n")
-                    .append("      }\n")
-                    .append("      rules {\n")
-                    .append("        trace_level: TRACE_LEVEL_COMPLETE\n")
-                    .append("        match_all_packages: \"com.android.shell\"\n")
-                    .append("        match_all_packages: \"com.android.systemui\"\n")
-                    .append("        match_all_packages: \"com.android.launcher3\"\n")
-                    .append("        match_all_packages: \"com.android.settings\"\n")
-                    .append("        match_ime_connection_active: false\n")
-                    .append("      }\n")
-                    .append("      rules {\n")
-                    .append("        trace_level: TRACE_LEVEL_REDACTED\n")
-                    .append("      }\n")
-                    .append("      trace_dispatcher_input_events: true\n")
-                    .append("      trace_dispatcher_window_dispatch: true\n")
-                    .append("    }\n")
-                    .append("  }\n")
-                    .append("}\n");
+                config.append("""
+                        data_sources {
+                          config {
+                            name: "android.input.inputevent"
+                            target_buffer: 1
+                            android_input_event_config {
+                              mode: TRACE_MODE_USE_RULES
+                              rules {
+                                trace_level: TRACE_LEVEL_NONE
+                                match_secure: true
+                              }
+                              rules {
+                                trace_level: TRACE_LEVEL_COMPLETE
+                                match_all_packages: "com.android.shell"
+                                match_all_packages: "com.android.systemui"
+                                match_all_packages: "com.android.launcher3"
+                                match_all_packages: "com.android.settings"
+                                match_ime_connection_active: false
+                              }
+                              rules {
+                                trace_level: TRACE_LEVEL_REDACTED
+                              }
+                              trace_dispatcher_input_events: true
+                              trace_dispatcher_window_dispatch: true
+                            }
+                          }
+                        }
+                        """);
             }
         }
 
         // Enable Wattson minimum configs when Wattson tag is enabled.
         if (tags.contains(WATTSON_TAG)) {
-            config.append("data_sources: {\n")
-                .append("  config {\n")
-                .append("    name: \"linux.sys_stats\"\n")
-                .append("    sys_stats_config {\n")
-                .append("      cpufreq_period_ms: 100000000\n")
-                .append("      cpuidle_period_ms: 100000000\n")
-                .append("    }\n")
-                .append("  }\n")
-                .append("}\n");
-
-            config.append("data_sources: {\n")
-                .append("  config {\n")
-                .append("    name: \"linux.ftrace\"\n")
-                .append("    ftrace_config {\n")
-                .append("      ftrace_events: \"cpuhp/cpuhp_enter\"\n")
-                .append("      ftrace_events: \"cpuhp/cpuhp_exit\"\n")
-                .append("      ftrace_events: \"cpuhp/cpuhp_multi_enter\"\n")
-                .append("      ftrace_events: \"devfreq/devfreq_frequency\"\n")
-                .append("      ftrace_events: \"ftrace/print\"\n")
-                .append("      ftrace_events: \"power/cpu_frequency\"\n")
-                .append("      ftrace_events: \"power/cpu_idle\"\n")
-                .append("      ftrace_events: \"power/suspend_resume\"\n")
-                .append("      ftrace_events: \"sched/sched_switch\"\n")
-                .append("    }\n")
-                .append("  }\n")
-                .append("}\n");
+            config.append("""
+                    data_sources: {
+                      config {
+                        name: "linux.sys_stats"
+                        sys_stats_config {
+                          cpufreq_period_ms: 100000000
+                          cpuidle_period_ms: 100000000
+                        }
+                      }
+                    }
+                    data_sources: {
+                      config {
+                        name: "linux.ftrace"
+                        ftrace_config {
+                          ftrace_events: "cpuhp/cpuhp_enter"
+                          ftrace_events: "cpuhp/cpuhp_exit"
+                          ftrace_events: "cpuhp/cpuhp_multi_enter"
+                          ftrace_events: "devfreq/devfreq_frequency"
+                          ftrace_events: "ftrace/print"
+                          ftrace_events: "power/cpu_frequency"
+                          ftrace_events: "power/cpu_idle"
+                          ftrace_events: "power/suspend_resume"
+                          ftrace_events: "sched/sched_switch"
+                        }
+                      }
+                    }
+                    """);
         }
 
         if (tags.contains(MESSAGEQUEUE_TAG)) {
-            config.append("data_sources: {\n")
-                .append("  config {\n")
-                .append("    name: \"track_event\"\n")
-                .append("    target_buffer: " + targetBuffer + "\n")
-                .append("    track_event_config {\n")
-                .append("      enabled_categories: \"mq\"\n")
-                .append("    }\n")
-                .append("  }\n")
-                .append("}\n");
+            config.append("""
+                    data_sources: {
+                      config {
+                        name: "track_event"
+                        target_buffer: %d
+                        track_event_config {
+                          enabled_categories: "mq"
+                        }
+                      }
+                    }
+                    """.formatted(targetBuffer));
         }
     }
 }
