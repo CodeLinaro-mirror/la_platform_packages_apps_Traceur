@@ -16,6 +16,10 @@
     <string name="record_am_heap_dump_summary_disabled_no_procs_selected" msgid="805044012304241085">"\"ہیپ ڈمپ کے پروسیسز\" میں ایک پروسیس کو منتخب کریں"</string>
     <string name="winscope_tracing" msgid="5818984791154837458">"‏Winscope کے ٹریسز جمع کریں"</string>
     <string name="winscope_tracing_summary" msgid="7040550156722395894">"‏تفصیلی UI ٹیلی میٹری ڈیٹا پر مشتمل ہے (جنک کا سبب بن سکتی ہے)"</string>
+    <!-- no translation found for display_video_tracing (759996950181917885) -->
+    <skip />
+    <!-- no translation found for display_video_tracing_summary (3282258811737745647) -->
+    <skip />
     <string name="trace_debuggable_applications" msgid="7957069895298887899">"ڈیبگ کے لائق ایپلیکیشنز ٹریس کریں"</string>
     <string name="categories" msgid="2280163673538611008">"زمرے"</string>
     <string name="restore_default_categories" msgid="5090536794637169521">"ڈیفالٹ زمروں کو بحال کریں"</string>

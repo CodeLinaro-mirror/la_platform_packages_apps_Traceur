@@ -16,6 +16,8 @@
     <string name="record_am_heap_dump_summary_disabled_no_procs_selected" msgid="805044012304241085">"Sadaļā “Grēdas izrakstu procesi” atlasiet procesu"</string>
     <string name="winscope_tracing" msgid="5818984791154837458">"Vākt Winscope izsekošanas datus"</string>
     <string name="winscope_tracing_summary" msgid="7040550156722395894">"Ietver detalizētus lietotāja saskarnes telemetrijas datus (var izraisīt reaģēšanas pauzi)"</string>
+    <string name="display_video_tracing" msgid="759996950181917885">"Ierakstīt displeja videoklipu"</string>
+    <string name="display_video_tracing_summary" msgid="3282258811737745647">"Tiek tverti kodēti displeja kadri (tiek pievienots kodētāja virstēriņš, var izraisīt reaģēšanas pauzi, un tiek ierakstīts ekrāna saturs)"</string>
     <string name="trace_debuggable_applications" msgid="7957069895298887899">"Izsekot atkļūdošanas lietojumprogrammas"</string>
     <string name="categories" msgid="2280163673538611008">"Kategorijas"</string>
     <string name="restore_default_categories" msgid="5090536794637169521">"Atjaunot noklusējuma kategorijas"</string>

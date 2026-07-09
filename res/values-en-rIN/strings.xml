@@ -16,6 +16,8 @@
     <string name="record_am_heap_dump_summary_disabled_no_procs_selected" msgid="805044012304241085">"Select a process in \'Heap dump processes\'"</string>
     <string name="winscope_tracing" msgid="5818984791154837458">"Collect winscope traces"</string>
     <string name="winscope_tracing_summary" msgid="7040550156722395894">"Includes detailed UI telemetry data (can cause jank)"</string>
+    <string name="display_video_tracing" msgid="759996950181917885">"Record display video"</string>
+    <string name="display_video_tracing_summary" msgid="3282258811737745647">"Captures encoded display frames (adds encoder overhead, can cause jank and records screen contents)"</string>
     <string name="trace_debuggable_applications" msgid="7957069895298887899">"Trace debuggable applications"</string>
     <string name="categories" msgid="2280163673538611008">"Categories"</string>
     <string name="restore_default_categories" msgid="5090536794637169521">"Restore default categories"</string>
