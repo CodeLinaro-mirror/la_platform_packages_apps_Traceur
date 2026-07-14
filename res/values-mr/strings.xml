@@ -16,6 +16,8 @@
     <string name="record_am_heap_dump_summary_disabled_no_procs_selected" msgid="805044012304241085">"\"हीप डंप प्रक्रिया\" यामध्ये प्रक्रिया निवडा"</string>
     <string name="winscope_tracing" msgid="5818984791154837458">"Winscope ट्रेस गोळा करा"</string>
     <string name="winscope_tracing_summary" msgid="7040550156722395894">"तपशीलवार UI टेलीमेट्री डेटाचा समावेश आहे (जॅंक होऊ शकते)"</string>
+    <string name="display_video_tracing" msgid="759996950181917885">"डिस्प्ले व्हिडिओ रेकॉर्ड करा"</string>
+    <string name="display_video_tracing_summary" msgid="3282258811737745647">"एन्कोड केलेल्या डिस्प्ले फ्रेम कॅप्चर करते (एन्कोडर ओव्हरहेड जोडते, जंक होऊ शकते आणि स्क्रीनवरील आशय रेकॉर्ड करते)"</string>
     <string name="trace_debuggable_applications" msgid="7957069895298887899">"डीबग करण्यायोग्य ॲप्लिकेशन ट्रेस करा"</string>
     <string name="categories" msgid="2280163673538611008">"वर्गवार्‍या"</string>
     <string name="restore_default_categories" msgid="5090536794637169521">"डिफॉल्ट वर्गवार्‍या रिस्‍‍‍‍‍टोअर करा"</string>

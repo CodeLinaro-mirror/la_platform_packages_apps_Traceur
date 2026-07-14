@@ -16,6 +16,10 @@
     <string name="record_am_heap_dump_summary_disabled_no_procs_selected" msgid="805044012304241085">"\"હીપ ડમ્પની પ્રક્રિયાઓ\"માં એક પ્રક્રિયા પસંદ કરો"</string>
     <string name="winscope_tracing" msgid="5818984791154837458">"Winscope ટ્રેસ એકત્રિત કરો"</string>
     <string name="winscope_tracing_summary" msgid="7040550156722395894">"વિગતવાર UI ટેલિમિટ્રિ ડેટાનો સમાવેશ થાય છે (જંકનું કારણ બની શકે છે)"</string>
+    <!-- no translation found for display_video_tracing (759996950181917885) -->
+    <skip />
+    <!-- no translation found for display_video_tracing_summary (3282258811737745647) -->
+    <skip />
     <string name="trace_debuggable_applications" msgid="7957069895298887899">"ડિબગ કરી શકાય તેવી ઍપ્લિકેશનોને ટ્રેસ કરો"</string>
     <string name="categories" msgid="2280163673538611008">"કૅટેગરી"</string>
     <string name="restore_default_categories" msgid="5090536794637169521">"ડિફૉલ્ટ કૅટેગરીઓની પુનઃસ્થાપના કરો"</string>
