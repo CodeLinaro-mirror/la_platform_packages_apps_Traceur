@@ -16,10 +16,8 @@
     <string name="record_am_heap_dump_summary_disabled_no_procs_selected" msgid="805044012304241085">"\"ಹೀಪ್ ಡಂಪ್ ಪ್ರಕ್ರಿಯೆಗಳು\" ನಲ್ಲಿ ಪ್ರಕ್ರಿಯೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ."</string>
     <string name="winscope_tracing" msgid="5818984791154837458">"ವಿನ್ಸ್‌ಕೋಪ್‌ ಟ್ರೇಸ್‌ಗಳನ್ನು ಸಂಗ್ರಹಿಸಿ"</string>
     <string name="winscope_tracing_summary" msgid="7040550156722395894">"ವಿವರವಾದ UI ಟೆಲಿಮೆಟ್ರಿ ಡೇಟಾವನ್ನು ಒಳಗೊಂಡಿದೆ (ಜಂಕ್ ಮಾಡಬಹುದು)"</string>
-    <!-- no translation found for display_video_tracing (759996950181917885) -->
-    <skip />
-    <!-- no translation found for display_video_tracing_summary (3282258811737745647) -->
-    <skip />
+    <string name="display_video_tracing" msgid="759996950181917885">"ಡಿಸ್‌ಪ್ಲೇ ವೀಡಿಯೊವನ್ನು ರೆಕಾರ್ಡ್ ಮಾಡಿ"</string>
+    <string name="display_video_tracing_summary" msgid="3282258811737745647">"ಎನ್‌ಕೋಡ್ ಮಾಡಲಾದ ಡಿಸ್‌ಪ್ಲೇ ಫ್ರೇಮ್‌ಗಳನ್ನು ಕ್ಯಾಪ್ಚರ್ ಮಾಡುತ್ತದೆ (ಎನ್‌ಕೋಡರ್ ಓವರ್‌ಹೆಡ್ ಅನ್ನು ಸೇರಿಸುತ್ತದೆ, ಜಂಕ್‌ಗೆ ಕಾರಣವಾಗಬಹುದು ಮತ್ತು ಸ್ಕ್ರೀನ್ ಕಂಟೆಂಟ್‌ಗಳನ್ನು ರೆಕಾರ್ಡ್ ಮಾಡುತ್ತದೆ)"</string>
     <string name="trace_debuggable_applications" msgid="7957069895298887899">"ಡೀಬಗ್‌ ಮಾಡುವಂತಹ ಅಪ್ಲಿಕೇಶನ್‌ಗಳ ಜಾಡು ಹಿಡಿಯಿರಿ"</string>
     <string name="categories" msgid="2280163673538611008">"ವಿಭಾಗಗಳು"</string>
     <string name="restore_default_categories" msgid="5090536794637169521">"ಡಿಫಾಲ್ಟ್ ವಿಭಾಗಗಳನ್ನು ಮರುಸಂಗ್ರಹಿಸಿ"</string>

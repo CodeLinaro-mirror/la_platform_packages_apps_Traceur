@@ -16,10 +16,8 @@
     <string name="record_am_heap_dump_summary_disabled_no_procs_selected" msgid="805044012304241085">"Selectează un proces în Procese de date privind memoria heap"</string>
     <string name="winscope_tracing" msgid="5818984791154837458">"Adună urmele Winscope"</string>
     <string name="winscope_tracing_summary" msgid="7040550156722395894">"Include date de telemetrie IU detaliate (poate cauza jankuri)"</string>
-    <!-- no translation found for display_video_tracing (759996950181917885) -->
-    <skip />
-    <!-- no translation found for display_video_tracing_summary (3282258811737745647) -->
-    <skip />
+    <string name="display_video_tracing" msgid="759996950181917885">"Înregistrează un videoclip cu ecranul"</string>
+    <string name="display_video_tracing_summary" msgid="3282258811737745647">"Înregistrează cadre de afișare codificate (adaugă supraîncărcare pentru codificator, poate cauza jankuri și înregistrează conținutul ecranului)"</string>
     <string name="trace_debuggable_applications" msgid="7957069895298887899">"Urmărește aplicațiile care pot fi depanate"</string>
     <string name="categories" msgid="2280163673538611008">"Categorii"</string>
     <string name="restore_default_categories" msgid="5090536794637169521">"Restabilește categoriile prestabilite"</string>

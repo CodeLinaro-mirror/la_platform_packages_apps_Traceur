@@ -16,10 +16,8 @@
     <string name="record_am_heap_dump_summary_disabled_no_procs_selected" msgid="805044012304241085">"Kies ’n proses in “Hoopstortingprosesse”"</string>
     <string name="winscope_tracing" msgid="5818984791154837458">"Samel Winscope-spore in"</string>
     <string name="winscope_tracing_summary" msgid="7040550156722395894">"Sluit gedetailleerde UI-telemetriedata in (kan oponthoud veroorsaak)"</string>
-    <!-- no translation found for display_video_tracing (759996950181917885) -->
-    <skip />
-    <!-- no translation found for display_video_tracing_summary (3282258811737745647) -->
-    <skip />
+    <string name="display_video_tracing" msgid="759996950181917885">"Neem skermvideo op"</string>
+    <string name="display_video_tracing_summary" msgid="3282258811737745647">"Vang gekodeerde skermrame vas (voeg kodeerderbykomende koste by, kan oponthoud veroorsaak, en neem skerminhoud op)"</string>
     <string name="trace_debuggable_applications" msgid="7957069895298887899">"Spoor ontfoutbare programme na"</string>
     <string name="categories" msgid="2280163673538611008">"Kategorieë"</string>
     <string name="restore_default_categories" msgid="5090536794637169521">"Stel verstekkategorieë terug"</string>

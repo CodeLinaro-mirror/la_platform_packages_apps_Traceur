@@ -16,10 +16,8 @@
     <string name="record_am_heap_dump_summary_disabled_no_procs_selected" msgid="805044012304241085">"Odaberite proces u odjeljku \"Procesi snimka dinamičkog dijela memorije\""</string>
     <string name="winscope_tracing" msgid="5818984791154837458">"Prikupljaj Winscope tragove"</string>
     <string name="winscope_tracing_summary" msgid="7040550156722395894">"Uključuje detaljne telemetrijske podatke korisničkog interfejsa (može uzrokovati smetnje)"</string>
-    <!-- no translation found for display_video_tracing (759996950181917885) -->
-    <skip />
-    <!-- no translation found for display_video_tracing_summary (3282258811737745647) -->
-    <skip />
+    <string name="display_video_tracing" msgid="759996950181917885">"Snimanje videozapisa ekrana"</string>
+    <string name="display_video_tracing_summary" msgid="3282258811737745647">"Snima kodirane kadrove ekrana (dodaje dodatno opterećenje koderu, može uzrokovati smetnje i snima sadržaj ekrana)"</string>
     <string name="trace_debuggable_applications" msgid="7957069895298887899">"Prati aplikacije u načinu rada za otklanjanje grešaka"</string>
     <string name="categories" msgid="2280163673538611008">"Kategorije"</string>
     <string name="restore_default_categories" msgid="5090536794637169521">"Vrati zadane kategorije"</string>
