@@ -16,10 +16,8 @@
     <string name="record_am_heap_dump_summary_disabled_no_procs_selected" msgid="805044012304241085">"\"हिप डम्पका प्रोसेसहरू\" मा कुनै प्रोसेस चयन गर्नुहोस्"</string>
     <string name="winscope_tracing" msgid="5818984791154837458">"Collect Winscope का ट्रेसहरू सङ्कलन गर्नुहोस्"</string>
     <string name="winscope_tracing_summary" msgid="7040550156722395894">"यसमा UI टेलिमेट्रीको विस्तृत डेटा (ज्याङ्क हुन सक्छ) समावेश गरिएको हुन्छ"</string>
-    <!-- no translation found for display_video_tracing (759996950181917885) -->
-    <skip />
-    <!-- no translation found for display_video_tracing_summary (3282258811737745647) -->
-    <skip />
+    <string name="display_video_tracing" msgid="759996950181917885">"डिस्प्ले भिडियो रेकर्ड गर्नुहोस्"</string>
+    <string name="display_video_tracing_summary" msgid="3282258811737745647">"यसले इन्कोड गरिएका डिस्प्ले फ्रेमहरू रेकर्ड गर्छ (यसले इन्कोडर ओभरहेड हाल्छ, ज्याङ्क हुन सक्छ र स्क्रिनमा भएका कन्टेन्ट रेकर्ड गर्छ)"</string>
     <string name="trace_debuggable_applications" msgid="7957069895298887899">"डिबग गर्न मिल्ने एपहरू पत्ता लगाउनुहोस्"</string>
     <string name="categories" msgid="2280163673538611008">"कोटिहरू"</string>
     <string name="restore_default_categories" msgid="5090536794637169521">"डिफल्ट कोटिहरू पुनर्स्थापना गर्नुहोस्"</string>

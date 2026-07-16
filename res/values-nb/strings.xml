@@ -16,10 +16,8 @@
     <string name="record_am_heap_dump_summary_disabled_no_procs_selected" msgid="805044012304241085">"Velg en prosess i «Minnedumpprosesser»"</string>
     <string name="winscope_tracing" msgid="5818984791154837458">"Samle Winscope-spor"</string>
     <string name="winscope_tracing_summary" msgid="7040550156722395894">"Inkluderer detaljerte UI-telemetridata (kan forårsake gjengivelsespause)"</string>
-    <!-- no translation found for display_video_tracing (759996950181917885) -->
-    <skip />
-    <!-- no translation found for display_video_tracing_summary (3282258811737745647) -->
-    <skip />
+    <string name="display_video_tracing" msgid="759996950181917885">"Ta opp en video av skjermen"</string>
+    <string name="display_video_tracing_summary" msgid="3282258811737745647">"Tar opp omkodede skjermrammer (legger til omkodingsressurser, kan forårsake gjengivelsespause og tar opp skjerminnhold)"</string>
     <string name="trace_debuggable_applications" msgid="7957069895298887899">"Spor feilsøkbare apper"</string>
     <string name="categories" msgid="2280163673538611008">"Kategorier"</string>
     <string name="restore_default_categories" msgid="5090536794637169521">"Gjenopprett standardkategorier"</string>

@@ -16,10 +16,8 @@
     <string name="record_am_heap_dump_summary_disabled_no_procs_selected" msgid="805044012304241085">"Válasszon ki egy folyamatot a „Halommemória-pillanatkép folyamatai” lehetőségnél"</string>
     <string name="winscope_tracing" msgid="5818984791154837458">"Gyűjtsön Winscope-nyomokat"</string>
     <string name="winscope_tracing_summary" msgid="7040550156722395894">"Részletes UI telemetriai adatokat tartalmaz (akadozást okozhat)"</string>
-    <!-- no translation found for display_video_tracing (759996950181917885) -->
-    <skip />
-    <!-- no translation found for display_video_tracing_summary (3282258811737745647) -->
-    <skip />
+    <string name="display_video_tracing" msgid="759996950181917885">"Megjelenítési videó rögzítése"</string>
+    <string name="display_video_tracing_summary" msgid="3282258811737745647">"Rögzíti a kódolt megjelenítési kereteket (kódolási többletterhelést ad hozzá, akadozást okozhat, és rögzíti a képernyő tartalmát)."</string>
     <string name="trace_debuggable_applications" msgid="7957069895298887899">"Hibaelhárítást igénylő alkalmazások nyomon követése"</string>
     <string name="categories" msgid="2280163673538611008">"Kategóriák"</string>
     <string name="restore_default_categories" msgid="5090536794637169521">"Alapértelmezett kategóriák visszaállítása"</string>
