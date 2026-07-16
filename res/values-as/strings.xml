@@ -16,10 +16,8 @@
     <string name="record_am_heap_dump_summary_disabled_no_procs_selected" msgid="805044012304241085">"\"হীপ ডাম্পৰ প্ৰক্ৰিয়াসমূহ\"ত এটা প্ৰক্ৰিয়া বাছনি কৰক"</string>
     <string name="winscope_tracing" msgid="5818984791154837458">"Winscopeৰ ট্ৰে’চ সংগ্ৰহ কৰক"</string>
     <string name="winscope_tracing_summary" msgid="7040550156722395894">"বিস্তৃত UIৰ টেলিমেট্ৰী ডেটা অন্তৰ্ভুক্ত কৰে (জাংকৰ সৃষ্টি কৰিব পাৰে)"</string>
-    <!-- no translation found for display_video_tracing (759996950181917885) -->
-    <skip />
-    <!-- no translation found for display_video_tracing_summary (3282258811737745647) -->
-    <skip />
+    <string name="display_video_tracing" msgid="759996950181917885">"ডিছপ্লে’ ভিডিঅ’ ৰেকৰ্ড কৰক"</string>
+    <string name="display_video_tracing_summary" msgid="3282258811737745647">"এনক’ড কৰা ডিছপ্লে’ ফ্ৰে’ম কেপচাৰ কৰে (এনক’ডাৰৰ অ’ভাৰহেড যোগ দিয়ে, জাংক সৃষ্টি কৰিব পাৰে আৰু স্ক্ৰীনৰ সমল ৰেকৰ্ড কৰে)"</string>
     <string name="trace_debuggable_applications" msgid="7957069895298887899">"ডিবাগ কৰিবলগীয়া এপ্লিকেশ্বনসমূহ ট্ৰে\'চ কৰক"</string>
     <string name="categories" msgid="2280163673538611008">"শ্ৰেণী"</string>
     <string name="restore_default_categories" msgid="5090536794637169521">"ডিফ\'ল্ট শ্ৰেণীবোৰ পুনঃস্থাপন কৰক"</string>

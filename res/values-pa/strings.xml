@@ -16,10 +16,8 @@
     <string name="record_am_heap_dump_summary_disabled_no_procs_selected" msgid="805044012304241085">"\"ਹੀਪ ਡੰਪ ਪ੍ਰਕਿਰਿਆਵਾਂ\" ਵਿੱਚ ਜਾ ਕੇ ਕੋਈ ਪ੍ਰਕਿਰਿਆ ਨੂੰ ਚੁਣੋ"</string>
     <string name="winscope_tracing" msgid="5818984791154837458">"Winscope ਟ੍ਰੇਸਾਂ ਨੂੰ ਇਕੱਤਰ ਕਰੋ"</string>
     <string name="winscope_tracing_summary" msgid="7040550156722395894">"ਇਸ ਵਿੱਚ ਵੇਰਵੇ ਸਹਿਤ UI ਟੈਲੀਮੈਟਰੀ ਡਾਟਾ ਸ਼ਾਮਲ ਹੈ (ਇਹ ਜੈਂਕ ਦਾ ਕਾਰਨ ਬਣ ਸਕਦਾ ਹੈ)"</string>
-    <!-- no translation found for display_video_tracing (759996950181917885) -->
-    <skip />
-    <!-- no translation found for display_video_tracing_summary (3282258811737745647) -->
-    <skip />
+    <string name="display_video_tracing" msgid="759996950181917885">"ਡਿਸਪਲੇ ਵੀਡੀਓ ਰਿਕਾਰਡ ਕਰੋ"</string>
+    <string name="display_video_tracing_summary" msgid="3282258811737745647">"ਇਨਕੋਡ ਕੀਤੇ ਡਿਸਪਲੇ ਫ੍ਰੇਮਾਂ ਨੂੰ ਕੈਪਚਰ ਕਰਦਾ ਹੈ (ਇਨਕੋਡਰ ਓਵਰਹੈੱਡ ਸ਼ਾਮਲ ਕਰਦਾ ਹੈ, ਜੈਂਕ ਦਾ ਕਾਰਨ ਬਣ ਸਕਦਾ ਹੈ ਅਤੇ ਸਕ੍ਰੀਨ ਸਮੱਗਰੀਆਂ ਨੂੰ ਰਿਕਾਰਡ ਕਰਦਾ ਹੈ)"</string>
     <string name="trace_debuggable_applications" msgid="7957069895298887899">"ਡੀਬੱਗਯੋਗ ਐਪਲੀਕੇਸ਼ਨਾਂ ਟ੍ਰੇਸ ਕਰੋ"</string>
     <string name="categories" msgid="2280163673538611008">"ਸ਼੍ਰੇਣੀਆਂ"</string>
     <string name="restore_default_categories" msgid="5090536794637169521">"ਪੂਰਵ-ਨਿਰਧਾਰਤ ਸ਼੍ਰੇਣੀਆਂ ਮੁੜ-ਬਹਾਲ ਕਰੋ"</string>
