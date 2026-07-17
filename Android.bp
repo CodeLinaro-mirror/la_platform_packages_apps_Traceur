@@ -23,6 +23,7 @@ android_app {
     defaults: [
         "SettingsLibDefaults",
     ],
+    additional_manifests: [":Traceur-budget-manifest"],
 }
 
 android_library {
@@ -50,4 +51,3 @@ android_library {
     resource_dirs: ["res"],
     srcs: [],
 }
-
