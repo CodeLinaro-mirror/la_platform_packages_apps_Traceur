@@ -17,7 +17,7 @@
     <string name="winscope_tracing" msgid="5818984791154837458">"Collecter les traces Winscope"</string>
     <string name="winscope_tracing_summary" msgid="7040550156722395894">"Comprend les données télémétriques détaillées de l\'UI (peut causer des à-coups)"</string>
     <string name="display_video_tracing" msgid="759996950181917885">"Enregistrer une vidéo de l\'écran"</string>
-    <string name="display_video_tracing_summary" msgid="3282258811737745647">"Enregistre les images encodées de l\'écran (ajoute de la bande passante d\'encodage, ce qui peut provoquer des à-coups, et enregistre le contenu de l\'écran)"</string>
+    <string name="display_video_tracing_summary" msgid="3282258811737745647">"Enregistre les images encodées de l\'écran (ajoute de la bande passante d\'encodage, peut provoquer des à-coups et enregistre le contenu de l\'écran)"</string>
     <string name="trace_debuggable_applications" msgid="7957069895298887899">"Tracer les applications pouvant être déboguées"</string>
     <string name="categories" msgid="2280163673538611008">"Catégories"</string>
     <string name="restore_default_categories" msgid="5090536794637169521">"Restaurer les catégories par défaut"</string>
