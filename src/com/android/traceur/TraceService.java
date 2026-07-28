@@ -28,6 +28,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.SystemProperties;
 import android.preference.PreferenceManager;
 import android.util.Log;
 
@@ -43,6 +44,10 @@ public class TraceService extends IntentService {
     static final String TAG = "Traceur";
     // Authority used to share trace files from Traceur to other apps
     static final String AUTHORITY = "com.android.traceur.files";
+    private static final String VIDEO_TRACING_ALLOWED_KEY =
+            "debug.video_tracing_allowed";
+    private static final String VIDEO_TRACING_WAS_ALLOWED_KEY =
+            "video_tracing_was_allowed";
     /* Indicates Perfetto has stopped tracing due to either the supplied long trace limitations
      * or limited storage capacity. */
     static String INTENT_ACTION_NOTIFY_SESSION_STOPPED =
@@ -216,6 +221,14 @@ public class TraceService extends IntentService {
                 /* inputEvents = */ false, appTracing, longTrace, attachToBugreport,
                 maxLongTraceSizeMb, maxLongTraceDurationMinutes)) {
             stopForeground(Service.STOP_FOREGROUND_DETACH);
+
+            if (displayVideoTracing) {
+                boolean videoTracingAllowed = SystemProperties.getBoolean(
+                        VIDEO_TRACING_ALLOWED_KEY, false);
+                prefs.edit().putBoolean(VIDEO_TRACING_WAS_ALLOWED_KEY, videoTracingAllowed)
+                        .commit();
+                SystemProperties.set(VIDEO_TRACING_ALLOWED_KEY, "true");
+            }
         } else {
             // Starting the trace was unsuccessful, so ensure that tracing
             // is stopped and the preference is reset.
@@ -352,6 +365,12 @@ public class TraceService extends IntentService {
     private void stopTracingInternal(String outputFilename) {
         Context context = getApplicationContext();
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        if (prefs.contains(VIDEO_TRACING_WAS_ALLOWED_KEY)) {
+            boolean videoTracingAllowed = prefs.getBoolean(VIDEO_TRACING_WAS_ALLOWED_KEY, false);
+            SystemProperties.set(VIDEO_TRACING_ALLOWED_KEY,
+                    Boolean.toString(videoTracingAllowed));
+            prefs.edit().remove(VIDEO_TRACING_WAS_ALLOWED_KEY).commit();
+        }
         NotificationManager notificationManager =
             getSystemService(NotificationManager.class);
 
