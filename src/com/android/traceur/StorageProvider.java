@@ -46,6 +46,7 @@ public class StorageProvider extends FileSystemProvider{
     private static final String ROOT_DIR = "/data/local/traces";
     private static final String MIME_TYPE_TRACE = "application/vnd.android.systrace";
     private static final String MIME_TYPE_IMAGE_PNG = "image/png";
+    private static final String MIME_TYPES = MIME_TYPE_TRACE + "\n" + MIME_TYPE_IMAGE_PNG + "\n";
 
     private static final String[] DEFAULT_ROOT_PROJECTION = new String[] {
             Root.COLUMN_ROOT_ID,
@@ -77,20 +78,15 @@ public class StorageProvider extends FileSystemProvider{
         if (!Receiver.isTraceurAllowed(getContext())) {
             return null;
         }
-        includeRootWithMimeType(result, MIME_TYPE_TRACE);
-        includeRootWithMimeType(result, MIME_TYPE_IMAGE_PNG);
-        return result;
-    }
-
-    private void includeRootWithMimeType(MatrixCursor result, String mimeType) {
         final MatrixCursor.RowBuilder row = result.newRow();
         row.add(Root.COLUMN_ROOT_ID, DOC_ID_ROOT);
         row.add(Root.COLUMN_FLAGS, Root.FLAG_LOCAL_ONLY);
-        row.add(Root.COLUMN_MIME_TYPES, mimeType);
+        row.add(Root.COLUMN_MIME_TYPES, MIME_TYPES);
         row.add(Root.COLUMN_ICON, R.drawable.bugfood_icon_green);
         row.add(Root.COLUMN_TITLE,
             getContext().getString(R.string.system_traces_storage_title));
         row.add(Root.COLUMN_DOCUMENT_ID, DOC_ID_ROOT);
+        return result;
     }
 
     @Override
