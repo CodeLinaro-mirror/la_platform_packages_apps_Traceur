@@ -1,0 +1,9 @@
+package: "com.android.traceur.flags"
+container: "system"
+
+flag {
+    name: "use_trace_config_protos"
+    namespace: "system_performance"
+    description: "Migrates the usage of Perfetto string configs to proto configs"
+    bug: "227310182"
+}

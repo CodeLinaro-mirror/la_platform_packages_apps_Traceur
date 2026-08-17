@@ -19,6 +19,8 @@ package com.android.traceur;
 import android.system.Os;
 import android.util.Log;
 
+import com.android.traceur.flags.Flags;
+
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -28,11 +30,38 @@ import java.util.List;
 import java.util.TreeMap;
 import java.util.concurrent.TimeUnit;
 
+import perfetto.protos.AndroidInputEventConfigOuterClass.AndroidInputEventConfig;
+import perfetto.protos.AndroidInputEventConfigOuterClass.AndroidInputEventConfig.TraceMode;
+import perfetto.protos.AndroidInputEventConfigOuterClass.AndroidInputEventConfig.TraceRule;
+import perfetto.protos.AndroidInputEventConfigOuterClass.AndroidInputEventConfig.TraceLevel;
+import perfetto.protos.AndroidPowerConfigOuterClass.AndroidPowerConfig;
+import perfetto.protos.AndroidPowerConfigOuterClass.AndroidPowerConfig.BatteryCounters;
+import perfetto.protos.AndroidSystemPropertyConfigOuterClass.AndroidSystemPropertyConfig;
+import perfetto.protos.ChromeConfigOuterClass.ChromeConfig;
+import perfetto.protos.StatsdTracingConfigOuterClass.StatsdTracingConfig;
+import perfetto.protos.DataSourceConfigOuterClass.DataSourceConfig;
 import perfetto.protos.DataSourceDescriptorOuterClass.DataSourceDescriptor;
+import perfetto.protos.FtraceConfigOuterClass.FtraceConfig;
+import perfetto.protos.FtraceConfigOuterClass.FtraceConfig.CompactSchedConfig;
 import perfetto.protos.FtraceDescriptorOuterClass.FtraceDescriptor.AtraceCategory;
+import perfetto.protos.JavaHprofConfigOuterClass.JavaHprofConfig;
+import perfetto.protos.NetworkTraceConfig.NetworkPacketTraceConfig;
+import perfetto.protos.PerfEventConfigOuterClass.PerfEventConfig;
+import perfetto.protos.PriorityBoostConfigOuterClass.PriorityBoostConfig;
+import perfetto.protos.PriorityBoostConfigOuterClass.PriorityBoostConfig.BoostPolicy;
+import perfetto.protos.ProcessStatsConfigOuterClass.ProcessStatsConfig;
+import perfetto.protos.ProtologConfig.ProtoLogConfig;
+import perfetto.protos.ProtologConfig.ProtoLogConfig.TracingMode;
+import perfetto.protos.SurfaceflingerLayersConfig.SurfaceFlingerLayersConfig;
+import perfetto.protos.SurfaceflingerLayersConfig.SurfaceFlingerLayersConfig.TraceFlag;
+import perfetto.protos.SurfaceflingerTransactionsConfig.SurfaceFlingerTransactionsConfig;
+import perfetto.protos.SysStatsConfigOuterClass.SysStatsConfig;
 import perfetto.protos.TraceConfigOuterClass.TraceConfig;
+import perfetto.protos.TraceConfigOuterClass.TraceConfig.BufferConfig;
+import perfetto.protos.TraceConfigOuterClass.TraceConfig.BufferConfig.FillPolicy;
+import perfetto.protos.TraceConfigOuterClass.TraceConfig.IncrementalStateConfig;
 import perfetto.protos.TracingServiceStateOuterClass.TracingServiceState;
-import perfetto.protos.TracingServiceStateOuterClass.TracingServiceState.DataSource;
+import perfetto.protos.TrackEventConfigOuterClass.TrackEventConfig;
 
 /**
  * Utility functions for calling Perfetto
@@ -126,10 +155,6 @@ public class PerfettoUtils {
             recoverExistingRecording();
         }
 
-        StringBuilder config = new StringBuilder();
-        appendBaseConfigOptions(config, attachToBugreport, longTrace, maxLongTraceSizeMb,
-                maxLongTraceDurationMinutes);
-
         // The user chooses a per-CPU buffer size due to atrace limitations.
         // So we use this to ensure that we reserve the correctly-sized buffer.
         int numCpus = Runtime.getRuntime().availableProcessors();
@@ -140,34 +165,101 @@ public class PerfettoUtils {
         int targetBuffer1Kb = totalBufferSizeKb / BUFFER_SIZE_RATIO;
         int targetBuffer0Kb = totalBufferSizeKb - targetBuffer1Kb;
 
-        // This is target_buffer: 0, which is used for ftrace and the ftrace-derived
-        // android.gpu.memory.
-        appendTraceBuffer(config, targetBuffer0Kb);
+        if (!Flags.useTraceConfigProtos()) {
+            StringBuilder config = new StringBuilder();
+            appendBaseConfigOptions(config, attachToBugreport, longTrace, maxLongTraceSizeMb,
+                    maxLongTraceDurationMinutes);
 
-        // This is target_buffer: 1, which is used for additional data sources.
-        appendTraceBuffer(config, targetBuffer1Kb);
+            // This is target_buffer: 0, which is used for ftrace and the ftrace-derived
+            // android.gpu.memory.
+            appendTraceBuffer(config, targetBuffer0Kb);
 
-        // This is target_buffer: 2, used for unchanging system information like the packages
-        // list.
-        appendTraceBuffer(config, SYSTEM_INFO_BUFFER_SIZE_KB);
+            // This is target_buffer: 1, which is used for additional data sources.
+            appendTraceBuffer(config, targetBuffer1Kb);
 
-        // Named buffer for display video (`display_video`). Appended only when the
-        // opt-in is enabled, so the default configuration (video off) is byte-for-byte unchanged.
-        if (displayVideo && perfettoDataSourceExists(DISPLAY_VIDEO_DATA_SOURCE_NAME)) {
-            appendTraceBuffer(config, DISPLAY_VIDEO_BUFFER_SIZE_KB, DISPLAY_VIDEO_BUFFER_NAME);
+            // This is target_buffer: 2, used for unchanging system information like the packages
+            // list.
+            appendTraceBuffer(config, SYSTEM_INFO_BUFFER_SIZE_KB);
+
+            // Named buffer for display video (`display_video`). Appended only when the opt-in
+            // is enabled, so the default configuration (video off) is byte-for-byte unchanged.
+            if (displayVideo && perfettoDataSourceExists(DISPLAY_VIDEO_DATA_SOURCE_NAME)) {
+                appendTraceBuffer(config, DISPLAY_VIDEO_BUFFER_SIZE_KB, DISPLAY_VIDEO_BUFFER_NAME);
+            }
+
+            appendFtraceConfig(config, tags, apps);
+
+            appendSystemPropertyConfig(config, tags);
+            appendPackagesListConfig(config);
+            appendAflagsConfig(config);
+            appendStatsdConfig(config, tags);
+            appendProcStatsConfig(config, tags, /* buffer = */ 1);
+            appendAdditionalDataSources(config, tags, winscope, displayVideo, inputEvents,
+                    longTrace, /* targetBuffer = */ 1);
+
+           return startPerfettoWithTextConfig(config.toString());
+        } else {
+            TraceConfig.Builder config = TraceConfig.newBuilder();
+            appendBaseConfigOptions(config, attachToBugreport, longTrace, maxLongTraceSizeMb,
+                    maxLongTraceDurationMinutes);
+
+            // This is target_buffer: 0, which is used for ftrace and the ftrace-derived
+            // android.gpu.memory.
+            appendTraceBuffer(config, targetBuffer0Kb);
+
+            // This is target_buffer: 1, which is used for additional data sources.
+            appendTraceBuffer(config, targetBuffer1Kb);
+
+            // This is target_buffer: 2, used for unchanging system information like the packages
+            // list.
+            appendTraceBuffer(config, SYSTEM_INFO_BUFFER_SIZE_KB);
+
+            // Named buffer for display video (`display_video`). Appended only when the opt-in
+            // is enabled, so the default configuration (video off) is byte-for-byte unchanged.
+            if (displayVideo && perfettoDataSourceExists(DISPLAY_VIDEO_DATA_SOURCE_NAME)) {
+                appendTraceBuffer(config, DISPLAY_VIDEO_BUFFER_SIZE_KB,
+                        DISPLAY_VIDEO_BUFFER_NAME);
+            }
+
+            appendFtraceConfig(config, tags, apps);
+
+            appendSystemPropertyConfig(config, tags);
+            appendPackagesListConfig(config);
+            appendAflagsConfig(config);
+            appendStatsdConfig(config, tags);
+            appendProcStatsConfig(config, tags, /* targetBuffer = */ 1);
+            appendAdditionalDataSources(config, tags, winscope, displayVideo, inputEvents,
+                    longTrace, /* targetBuffer = */ 1);
+
+            return startPerfettoWithProtoConfig(config.build());
         }
+    }
 
-        appendFtraceConfig(config, tags, apps);
+    private TraceConfig.DataSource.Builder dataSource(DataSourceConfig.Builder dataSourceConfig) {
+        return TraceConfig.DataSource.newBuilder().setConfig(dataSourceConfig);
+    }
 
-        appendSystemPropertyConfig(config, tags);
-        appendPackagesListConfig(config);
-        appendAflagsConfig(config);
-        appendStatsdConfig(config, tags);
-        appendProcStatsConfig(config, tags, /* targetBuffer = */ 1);
-        appendAdditionalDataSources(config, tags, winscope, displayVideo, inputEvents, longTrace,
-                /* targetBuffer = */ 1);
+    private DataSourceConfig.Builder dataSourceConfig(String name) {
+        return DataSourceConfig.newBuilder().setName(name);
+    }
 
-        return startPerfettoWithTextConfig(config.toString());
+    private DataSourceConfig.Builder dataSourceConfig(String name, int targetBuffer) {
+        return dataSourceConfig(name).setTargetBuffer(targetBuffer);
+    }
+
+    private DataSourceConfig.Builder dataSourceConfig(String name, String targetBufferName) {
+        return dataSourceConfig(name).setTargetBufferName(targetBufferName);
+    }
+
+    // Convenience method for appending a 'data_sources' that only has a name and a buffer.
+    private TraceConfig.Builder appendSimpleDataSource(TraceConfig.Builder config, String name,
+            int targetBuffer) {
+        return config.addDataSources(dataSource(dataSourceConfig(name, targetBuffer)));
+    }
+
+    private TraceConfig.Builder appendSimpleDataSource(TraceConfig.Builder config, String name,
+            String targetBufferName) {
+        return config.addDataSources(dataSource(dataSourceConfig(name, targetBufferName)));
     }
 
     private void appendPackagesListConfig(StringBuilder config) {
@@ -181,6 +273,10 @@ public class PerfettoUtils {
                 """);
     }
 
+    private TraceConfig.Builder appendPackagesListConfig(TraceConfig.Builder config) {
+        return appendSimpleDataSource(config, "android.packages_list", 2);
+    }
+
     private void appendAflagsConfig(StringBuilder config) {
         config.append("""
                 data_sources: {
@@ -190,6 +286,10 @@ public class PerfettoUtils {
                   }
                 }
                 """);
+    }
+
+    private TraceConfig.Builder appendAflagsConfig(TraceConfig.Builder config) {
+        return appendSimpleDataSource(config, "android.aflags", 2);
     }
 
     private void appendSystemPropertyConfig(StringBuilder config, Collection<String> tags) {
@@ -205,6 +305,21 @@ public class PerfettoUtils {
                       }
                     }
                     """);
+        }
+    }
+
+    private TraceConfig.Builder appendSystemPropertyConfig(TraceConfig.Builder config,
+            Collection<String> tags) {
+        if (tags.contains(WINDOW_MANAGER_TAG)) {
+            AndroidSystemPropertyConfig androidSystemPropertyConfig =
+                    AndroidSystemPropertyConfig.newBuilder()
+                        .addPropertyName("debug.tracing.desktop_mode_visible_tasks")
+                        .build();
+            return config.addDataSources(dataSource(dataSourceConfig(
+                    "android.system_property", 0)
+                        .setAndroidSystemPropertyConfig(androidSystemPropertyConfig)));
+        } else {
+            return config;
         }
     }
 
@@ -237,6 +352,20 @@ public class PerfettoUtils {
         }
     }
 
+    private TraceConfig.Builder appendStatsdConfig(TraceConfig.Builder config,
+        Collection<String> tags) {
+        if (tags.contains(WINDOW_MANAGER_TAG)) {
+            StatsdTracingConfig statsdTracingConfig = StatsdTracingConfig.newBuilder()
+                    .addRawPushAtomId(DESKTOP_MODE_UI_CHANGED)
+                    .addRawPushAtomId(DESKTOP_MODE_SESSION_TASK_UPDATE)
+                    .addRawPushAtomId(DESKTOP_MODE_TASK_SIZE_UPDATED)
+                    .build();
+            return config.addDataSources(dataSource(dataSourceConfig("android.statsd", 1)
+                    .setStatsdTracingConfig(statsdTracingConfig)));
+        } else {
+            return config;
+        }
+    }
 
     public boolean stackSampleStart(boolean attachToBugreport) {
         if (isTracingOn()) {
@@ -246,18 +375,31 @@ public class PerfettoUtils {
             recoverExistingRecording();
         }
 
-        StringBuilder config = new StringBuilder();
-        appendBaseConfigOptions(config, attachToBugreport, /* longTrace = */ false,
-                /* maxLongTraceSizeMb */ 0, /* maxLongTraceDurationMinutes = */ 0);
-
         // Number of cores * 16MiB. 16MiB was chosen as it is the default for Traceur traces.
         int targetBufferKb = Runtime.getRuntime().availableProcessors() * (16 * 1024);
-        appendTraceBuffer(config, targetBufferKb);
+        if (!Flags.useTraceConfigProtos()) {
+            StringBuilder config = new StringBuilder();
+            appendBaseConfigOptions(config, attachToBugreport, /* longTrace = */ false,
+                    /* maxLongTraceSizeMb */ 0, /* maxLongTraceDurationMinutes = */ 0);
 
-        appendLinuxPerfConfig(config, /* targetBuffer = */ 0);
-        appendProcStatsConfig(config, /* tags = */ null, /* targetBuffer = */ 0);
+            appendTraceBuffer(config, targetBufferKb);
 
-        return startPerfettoWithTextConfig(config.toString());
+            appendLinuxPerfConfig(config, /* targetBuffer = */ 0);
+            appendProcStatsConfig(config, /* tags = */ null, /* targetBuffer = */ 0);
+
+            return startPerfettoWithTextConfig(config.toString());
+        } else {
+            TraceConfig.Builder config = TraceConfig.newBuilder();
+            appendBaseConfigOptions(config, attachToBugreport, /* longTrace = */ false,
+                    /* maxLongTraceSizeMb */ 0, /* maxLongTraceDurationMinutes = */ 0);
+
+            appendTraceBuffer(config, targetBufferKb);
+
+            appendLinuxPerfConfig(config, /* targetBuffer = */ 0);
+            appendProcStatsConfig(config, /* tags = */ null, /* buffer = */ 0);
+
+            return startPerfettoWithProtoConfig(config.build());
+        }
     }
 
     public boolean heapDumpStart(Collection<String> processes, boolean continuousDump,
@@ -274,21 +416,37 @@ public class PerfettoUtils {
             return false;
         }
 
-        StringBuilder config = new StringBuilder();
-
-        // A long trace is used to avoid data loss.
-        appendBaseConfigOptions(config, attachToBugreport, /* longTrace = */ true,
-                HEAP_DUMP_MAX_LONG_TRACE_SIZE_MB, HEAP_DUMP_MAX_LONG_TRACE_DURATION_MINUTES);
-
         int targetBufferKb =
                 Runtime.getRuntime().availableProcessors() * HEAP_DUMP_PER_CPU_BUFFER_SIZE_KB;
-        appendTraceBuffer(config, targetBufferKb);
+        if (!Flags.useTraceConfigProtos()) {
+            StringBuilder config = new StringBuilder();
 
-        appendAndroidJavaHprofConfig(config, processes, continuousDump, dumpIntervalSeconds,
-                /* targetBuffer = */ 0);
-        appendProcStatsConfig(config, /* tags = */ null, /* targetBuffer = */ 0);
+            // A long trace is used to avoid data loss.
+            appendBaseConfigOptions(config, attachToBugreport, /* longTrace = */ true,
+                    HEAP_DUMP_MAX_LONG_TRACE_SIZE_MB, HEAP_DUMP_MAX_LONG_TRACE_DURATION_MINUTES);
 
-        return startPerfettoWithTextConfig(config.toString());
+            appendTraceBuffer(config, targetBufferKb);
+
+            appendAndroidJavaHprofConfig(config, processes, continuousDump, dumpIntervalSeconds,
+                    /* targetBuffer = */ 0);
+            appendProcStatsConfig(config, /* tags = */ null, /* targetBuffer = */ 0);
+
+            return startPerfettoWithTextConfig(config.toString());
+        } else {
+            TraceConfig.Builder config = TraceConfig.newBuilder();
+
+            // A long trace is used to avoid data loss.
+            appendBaseConfigOptions(config, attachToBugreport, /* longTrace = */ true,
+                    HEAP_DUMP_MAX_LONG_TRACE_SIZE_MB, HEAP_DUMP_MAX_LONG_TRACE_DURATION_MINUTES);
+
+            appendTraceBuffer(config, targetBufferKb);
+
+            appendAndroidJavaHprofConfig(config, processes, continuousDump, dumpIntervalSeconds,
+                    /* targetBuffer = */ 0);
+            appendProcStatsConfig(config, /* tags = */ null, /* buffer = */ 0);
+
+            return startPerfettoWithProtoConfig(config.build());
+        }
     }
 
     public void traceStop() {
@@ -399,7 +557,7 @@ public class PerfettoUtils {
         }
 
         List<AtraceCategory> categories = null;
-        for (DataSource dataSource : serviceState.getDataSourcesList()) {
+        for (TracingServiceState.DataSource dataSource : serviceState.getDataSourcesList()) {
             DataSourceDescriptor dataSrcDescriptor = dataSource.getDsDescriptor();
             if (dataSrcDescriptor.getName().equals("linux.ftrace")) {
                 categories = dataSrcDescriptor.getFtraceDescriptor().getAtraceCategoriesList();
@@ -420,7 +578,7 @@ public class PerfettoUtils {
         if (serviceState == null) {
             return false;
         }
-        for (DataSource dataSource : serviceState.getDataSourcesList()) {
+        for (TracingServiceState.DataSource dataSource : serviceState.getDataSourcesList()) {
             if (dataSource.getDsDescriptor().getName().equals(name)) {
                 return true;
             }
@@ -544,6 +702,51 @@ public class PerfettoUtils {
                 """);
     }
 
+    private TraceConfig.Builder appendBaseConfigOptions(TraceConfig.Builder config,
+            boolean attachToBugreport, boolean longTrace, int maxLongTraceSizeMb,
+            int maxLongTraceDurationMinutes) {
+        config.setWriteIntoFile(true)
+                // Ensure that we flush ftrace every 30s even if cpus are idle.
+                .setFlushPeriodMs(30000)
+                // Indicates that Perfetto should notify Traceur if the tracing session's status
+                // changes.
+                .setNotifyTraceur(true)
+                // Allow previous trace contents to be referenced instead of duplicating.
+                .setIncrementalStateConfig(
+                    IncrementalStateConfig.newBuilder()
+                        .setClearPeriodMs(15000))
+                // Set priority boost to be applied to the traced process
+                // (sched policy: default, priority: same as a foreground app)
+                .setPriorityBoost(
+                    PriorityBoostConfig.newBuilder()
+                        .setPolicy(BoostPolicy.POLICY_SCHED_OTHER)
+                        .setPriority(10));
+
+
+        // If the user has flagged that in-progress trace sessions should be grabbed during
+        // bugreports, and BetterBug is present.
+        if (attachToBugreport) {
+            config.setBugreportScore(500);
+        }
+
+        // Add long/short trace-specific options.
+        if (longTrace) {
+            if (maxLongTraceSizeMb != 0) {
+                config.setMaxFileSizeBytes(maxLongTraceSizeMb * MEGABYTES_TO_BYTES);
+            }
+            if (maxLongTraceDurationMinutes != 0) {
+                config.setDurationMs(maxLongTraceDurationMinutes * (int) MINUTES_TO_MILLISECONDS);
+            }
+            // Default value for long traces to write to file.
+            config.setFileWritePeriodMs(1000);
+        } else {
+            // For short traces, we don't write to the file.
+            // So, always use the maximum value here: 7 days.
+            config.setFileWritePeriodMs(604800000);
+        }
+        return config;
+    }
+
     // Specifies an additional buffer of size bufferSizeKb. Data sources can reference specific
     // buffers in the order that they are added by this method, or by name if specified.
     private void appendTraceBuffer(StringBuilder config, int bufferSizeKb) {
@@ -560,6 +763,24 @@ public class PerfettoUtils {
             config.append("  name: \"" + name + "\"\n");
         }
         config.append("}\n");
+    }
+
+    // Specifies an additional buffer of size bufferSizeKb. Data sources can reference specific
+    // buffers in the order that they are added by this method, or by name if specified.
+    private TraceConfig.Builder appendTraceBuffer(TraceConfig.Builder config, int bufferSizeKb) {
+        return appendTraceBuffer(config, bufferSizeKb, null);
+    }
+
+    private TraceConfig.Builder appendTraceBuffer(TraceConfig.Builder config, int bufferSizeKb,
+            String name) {
+        BufferConfig.Builder bufferConfig =
+                BufferConfig.newBuilder()
+                    .setSizeKb(bufferSizeKb)
+                    .setFillPolicy(FillPolicy.RING_BUFFER);
+        if (name != null) {
+            bufferConfig.setName(name);
+        }
+        return config.addBuffers(bufferConfig);
     }
 
     // Appends ftrace-related data sources to buffer 0 (linux.ftrace, android.gpu.memory).
@@ -618,6 +839,38 @@ public class PerfettoUtils {
         }
     }
 
+    // Appends ftrace-related data sources to buffer 0 (linux.ftrace, android.gpu.memory).
+    private TraceConfig.Builder appendFtraceConfig(TraceConfig.Builder config,
+            Collection<String> tags, boolean apps) {
+        FtraceConfig.Builder ftraceConfig = FtraceConfig.newBuilder()
+                .setSymbolizeKsyms(true)
+                // These parameters affect only the kernel trace buffer size and how
+                // frequently it gets moved into the userspace buffer defined above.
+                .setBufferSizeKb(16384);
+        for (String tag : tags) {
+            String cleanTag = tag.replaceAll("[^a-zA-Z0-9_]", "");
+            if (!cleanTag.equals(tag)) {
+                Log.w(TAG, "Attempting to use an invalid tag: " + tag);
+            }
+            ftraceConfig.addAtraceCategories(tag);
+        }
+        if (apps) {
+            ftraceConfig.addAtraceApps("*");
+        }
+
+        // Request a dense encoding of the common sched events (sched_switch, sched_waking).
+        if (tags.contains(SCHED_TAG)) {
+            ftraceConfig.setCompactSched(CompactSchedConfig.newBuilder().setEnabled(true));
+        }
+
+        // Captures initial counter values, updates are captured in ftrace.
+        if (tags.contains(MEMORY_TAG) || tags.contains(GFX_TAG)) {
+            appendSimpleDataSource(config, "android.gpu.memory", 0);
+        }
+        return config.addDataSources(dataSource(dataSourceConfig("linux.ftrace", 0)
+                .setFtraceConfig(ftraceConfig)));
+    }
+
     // Appends the linux.process_stats data source to the specified target buffer.
     private void appendProcStatsConfig(StringBuilder config, Collection<String> tags,
             int targetBuffer) {
@@ -641,6 +894,22 @@ public class PerfettoUtils {
                   }
                 }
                 """);
+    }
+
+    // Appends the linux.process_stats data source to the specified target buffer.
+    private TraceConfig.Builder appendProcStatsConfig(TraceConfig.Builder config,
+            Collection<String> tags, int buffer) {
+        boolean tagsContainsMemory = (tags != null) ? tags.contains(MEMORY_TAG) : false;
+        // For process association. If the memory tag is enabled, poll periodically instead of just
+        // once at the beginning.
+        ProcessStatsConfig.Builder processStatsConfig = ProcessStatsConfig.newBuilder();
+        if (tagsContainsMemory) {
+            processStatsConfig.setProcStatsPollMs(60000);
+        } else {
+            processStatsConfig.setScanAllProcessesOnStart(true);
+        }
+        return config.addDataSources(dataSource(dataSourceConfig("linux.process_stats", buffer)
+                .setProcessStatsConfig(processStatsConfig)));
     }
 
     // Appends the callstack-sampling data source. Sampling frequency is measured in Hz.
@@ -671,6 +940,32 @@ public class PerfettoUtils {
                 """.formatted(targetBuffer));
     }
 
+    // Appends the callstack-sampling data source. Sampling frequency is measured in Hz.
+    private TraceConfig.Builder appendLinuxPerfConfig(TraceConfig.Builder config,
+            int targetBuffer) {
+        // PID 0 and the exclude_cmdlines are are known-bad processes that will crash when sampled.
+        PerfEventConfig.Scope scope = PerfEventConfig.Scope.newBuilder()
+                .addExcludePid(0)
+                .addExcludeCmdline("msm_irqbalance")
+                .addExcludeCmdline("snapuserd")
+                .addExcludeCmdline("apexd")
+                .addExcludeCmdline("/vendor/bin/adsprpcd")
+                .addExcludeCmdline("/vendor/bin/cdsprpcd")
+                .build();
+        PerfEventConfig.CallstackSampling callstackSampling =
+                PerfEventConfig.CallstackSampling.newBuilder()
+                    .setScope(scope)
+                    .setKernelFrames(true)
+                    .build();
+        PerfEventConfig perfEventConfig = PerfEventConfig.newBuilder()
+                .setAllCpus(true)
+                .setSamplingFrequency(100)
+                .setCallstackSampling(callstackSampling)
+                .build();
+        return config.addDataSources(dataSource(dataSourceConfig("linux.perf", targetBuffer)
+                .setPerfEventConfig(perfEventConfig)));
+    }
+
     // Appends the heap dump data source.
     private void appendAndroidJavaHprofConfig(StringBuilder config, Collection<String> processes,
             boolean continuousDump, int dumpIntervalSeconds, int targetBuffer) {
@@ -698,6 +993,27 @@ public class PerfettoUtils {
                   }
                 }
                 """);
+    }
+
+    // Appends the heap dump data source.
+    private TraceConfig.Builder appendAndroidJavaHprofConfig(TraceConfig.Builder config,
+            Collection<String> processes, boolean continuousDump, int dumpIntervalSeconds,
+            int targetBuffer) {
+        JavaHprofConfig.Builder javaHprofConfig = JavaHprofConfig.newBuilder()
+                .setDumpSmaps(true);
+        for (String process : processes) {
+            javaHprofConfig.addProcessCmdline(process);
+        }
+        if (continuousDump) {
+            JavaHprofConfig.ContinuousDumpConfig continuousDumpConfig =
+                    JavaHprofConfig.ContinuousDumpConfig.newBuilder()
+                        .setDumpPhaseMs(0)
+                        .setDumpIntervalMs(dumpIntervalSeconds * (int) SECONDS_TO_MILLISECONDS)
+                        .build();
+            javaHprofConfig.setContinuousDumpConfig(continuousDumpConfig);
+        }
+        return config.addDataSources(dataSource(dataSourceConfig("android.java_hprof", targetBuffer)
+                  .setJavaHprofConfig(javaHprofConfig)));
     }
 
     // Appends additional data sources to the specified extra buffer based on enabled trace tags.
@@ -1001,4 +1317,189 @@ public class PerfettoUtils {
                     """.formatted(targetBuffer));
         }
     }
+
+    // Appends additional data sources to the specified extra buffer based on enabled trace tags.
+    private TraceConfig.Builder appendAdditionalDataSources(TraceConfig.Builder config,
+            Collection<String> tags, boolean winscope, boolean displayVideo, boolean inputEvents,
+            boolean longTrace, int targetBuffer) {
+        if (displayVideo && perfettoDataSourceExists(DISPLAY_VIDEO_DATA_SOURCE_NAME)) {
+            appendSimpleDataSource(config,
+                    DISPLAY_VIDEO_DATA_SOURCE_NAME, DISPLAY_VIDEO_BUFFER_NAME);
+        }
+
+        if (tags.contains(POWER_TAG)) {
+            AndroidPowerConfig androidPowerConfig = AndroidPowerConfig.newBuilder()
+                    .setCollectPowerRails(true)
+                    .addBatteryCounters(BatteryCounters.BATTERY_COUNTER_CAPACITY_PERCENT)
+                    .addBatteryCounters(BatteryCounters.BATTERY_COUNTER_CHARGE)
+                    .addBatteryCounters(BatteryCounters.BATTERY_COUNTER_CURRENT)
+                    .setBatteryPollMs(longTrace ? 5000 : 1000)
+                    .build();
+            config.addDataSources(dataSource(dataSourceConfig("android.power", targetBuffer)
+                    .setAndroidPowerConfig(androidPowerConfig)));
+        }
+
+        if (tags.contains(SYS_STATS_TAG)) {
+            SysStatsConfig sysStatsConfig = SysStatsConfig.newBuilder()
+                    .setMeminfoPeriodMs(1000)
+                    .setPsiPeriodMs(1000)
+                    .setVmstatPeriodMs(1000)
+                    .setBuddyinfoPeriodMs(1000)
+                    .build();
+            config.addDataSources(dataSource(dataSourceConfig("linux.sys_stats", targetBuffer)
+                    .setSysStatsConfig(sysStatsConfig)));
+        }
+
+        if (tags.contains(LOG_TAG)) {
+            appendSimpleDataSource(config, "android.log", targetBuffer);
+        }
+
+        if (tags.contains(CPU_TAG)) {
+            appendLinuxPerfConfig(config, 1);
+        }
+
+        if (tags.contains(GFX_TAG)) {
+            appendSimpleDataSource(config, "android.surfaceflinger.frametimeline", targetBuffer);
+        }
+
+        if (tags.contains(CAMERA_TAG)) {
+            appendSimpleDataSource(config, "android.hardware.camera", targetBuffer);
+        }
+
+        if (tags.contains(NETWORK_TAG)) {
+            NetworkPacketTraceConfig networkPackageTraceConfig =
+                    NetworkPacketTraceConfig.newBuilder()
+                        .setPollMs(250)
+                        .build();
+            config.addDataSources(dataSource(dataSourceConfig(
+                    "android.network_packets", targetBuffer)
+                        .setNetworkPacketTraceConfig(networkPackageTraceConfig)));
+        }
+
+        // Also enable Chrome events when the WebView tag is enabled.
+        if (tags.contains(WEBVIEW_TAG)) {
+            String chromeTraceConfig = "{" +
+                    "\"record_mode\":\"record-continuously\"," +
+                    "\"included_categories\":[\"*\"]" +
+                    "}";
+            ChromeConfig chromeConfig = ChromeConfig.newBuilder()
+                    .setTraceConfig(chromeTraceConfig)
+                    .build();
+            config.addDataSources(dataSource(dataSourceConfig(
+                    "org.chromium.trace_metadata", targetBuffer)
+                        .setChromeConfig(chromeConfig)));
+
+            TrackEventConfig trackEventConfig = TrackEventConfig.newBuilder()
+                    .addEnabledCategories("*")
+                    .addEnabledCategories("__metadata")
+                    .setTimestampUnitMultiplier(1000)
+                    .setFilterDebugAnnotations(false)
+                    .setEnableThreadTimeSampling(true)
+                    .setFilterDynamicEventNames(false)
+                    .build();
+            config.addDataSources(dataSource(dataSourceConfig(
+                    "track_event", targetBuffer)
+                        .setChromeConfig(chromeConfig)
+                        .setTrackEventConfig(trackEventConfig)));
+        }
+
+        if (winscope) {
+            SurfaceFlingerLayersConfig sfLayersConfig =
+                  SurfaceFlingerLayersConfig.newBuilder()
+                      .setMode(SurfaceFlingerLayersConfig.Mode.MODE_ACTIVE)
+                      .addTraceFlags(TraceFlag.TRACE_FLAG_INPUT)
+                      .addTraceFlags(TraceFlag.TRACE_FLAG_COMPOSITION)
+                      .addTraceFlags(TraceFlag.TRACE_FLAG_VIRTUAL_DISPLAYS)
+                      .build();
+            config.addDataSources(dataSource(dataSourceConfig(
+                    "android.surfaceflinger.layers", targetBuffer)
+                        .setSurfaceflingerLayersConfig(sfLayersConfig)));
+
+            SurfaceFlingerTransactionsConfig sfTransactionsConfig =
+                    SurfaceFlingerTransactionsConfig.newBuilder()
+                      .setMode(SurfaceFlingerTransactionsConfig.Mode.MODE_ACTIVE)
+                      .build();
+            config.addDataSources(dataSource(dataSourceConfig(
+                    "android.surfaceflinger.transactions", targetBuffer)
+                        .setSurfaceflingerTransactionsConfig(sfTransactionsConfig)));
+
+            ProtoLogConfig protoLogConfig = ProtoLogConfig.newBuilder()
+                    .setTracingMode(TracingMode.ENABLE_ALL)
+                    .build();
+            config.addDataSources(dataSource(dataSourceConfig(
+                    "android.protolog", targetBuffer)
+                        .setProtologConfig(protoLogConfig)));
+
+            appendSimpleDataSource(config, "android.inputmethod", targetBuffer);
+            appendSimpleDataSource(config, "com.android.wm.shell.transition", targetBuffer);
+            appendSimpleDataSource(config, "android.viewcapture", targetBuffer);
+            appendSimpleDataSource(config, "android.windowmanager", targetBuffer);
+
+            AndroidInputEventConfig.Builder androidInputEventConfig =
+                    AndroidInputEventConfig.newBuilder()
+                        .setMode(TraceMode.TRACE_MODE_USE_RULES)
+                        .addRules(TraceRule.newBuilder()
+                            .setTraceLevel(TraceLevel.TRACE_LEVEL_NONE)
+                            .setMatchSecure(true))
+                        .setTraceDispatcherInputEvents(true)
+                       .setTraceDispatcherWindowDispatch(true);
+            if (inputEvents) {
+                // Because the user has explicitly enabled input tracing, record all input events
+                // except those going to secure windows.
+                androidInputEventConfig
+                        .addRules(TraceRule.newBuilder()
+                            .setTraceLevel(TraceLevel.TRACE_LEVEL_COMPLETE))
+                        .setTraceEvdevEvents(true);
+            } else {
+                androidInputEventConfig
+                        .addRules(TraceRule.newBuilder()
+                            .setTraceLevel(TraceLevel.TRACE_LEVEL_COMPLETE)
+                            .addMatchAllPackages("com.android.shell")
+                            .addMatchAllPackages("com.android.systemui")
+                            .addMatchAllPackages("com.android.launcher3")
+                            .addMatchAllPackages("com.android.settings")
+                            .setMatchImeConnectionActive(false))
+                        .addRules(TraceRule.newBuilder()
+                            .setTraceLevel(TraceLevel.TRACE_LEVEL_REDACTED));
+            }
+            config.addDataSources(dataSource(dataSourceConfig(
+                    "android.input.inputevent", 1)
+                        .setAndroidInputEventConfig(androidInputEventConfig)));
+        }
+
+        // Enable Wattson minimum configs when Wattson tag is enabled.
+        if (tags.contains(WATTSON_TAG)) {
+            SysStatsConfig sysStatsConfig = SysStatsConfig.newBuilder()
+                    .setCpufreqPeriodMs(100000000)
+                    .setCpuidlePeriodMs(100000000)
+                    .build();
+            config.addDataSources(dataSource(dataSourceConfig("linux.sys_stats")
+                    .setSysStatsConfig(sysStatsConfig)));
+
+            FtraceConfig ftraceConfig = FtraceConfig.newBuilder()
+                    .addFtraceEvents("cpuhp/cpuhp_enter")
+                    .addFtraceEvents("cpuhp/cpuhp_exit")
+                    .addFtraceEvents("cpuhp/cpuhp_multi_enter")
+                    .addFtraceEvents("devfreq/devfreq_frequency")
+                    .addFtraceEvents("ftrace/print")
+                    .addFtraceEvents("power/cpu_frequency")
+                    .addFtraceEvents("power/cpu_idle")
+                    .addFtraceEvents("power/suspend_resume")
+                    .addFtraceEvents("sched/sched_switch")
+                    .build();
+            config.addDataSources(dataSource(dataSourceConfig("linux.ftrace")
+                    .setFtraceConfig(ftraceConfig)));
+        }
+
+        if (tags.contains(MESSAGEQUEUE_TAG)) {
+            TrackEventConfig trackEventConfig = TrackEventConfig.newBuilder()
+                    .addEnabledCategories("mq")
+                    .build();
+            config.addDataSources(dataSource(dataSourceConfig("track_event", targetBuffer)
+                    .setTrackEventConfig(trackEventConfig)));
+        }
+
+        return config;
+    }
 }
+
