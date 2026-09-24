@@ -61,7 +61,7 @@
     <string name="clear_saved_files_summary" msgid="109751867417553670">"Các bản ghi sẽ bị xoá sau một tháng"</string>
     <string name="clear_saved_files_question" msgid="8586686617760838834">"Xoá tệp đã lưu?"</string>
     <string name="all_recordings_will_be_deleted" msgid="7731693738485947891">"Mọi bản ghi sẽ bị xoá khỏi đường dẫn /data/local/traces"</string>
-    <string name="clear" msgid="5484761795406948056">"Xóa"</string>
+    <string name="clear" msgid="5484761795406948056">"Xoá"</string>
     <string name="system_traces_storage_title" msgid="8294090839883366871">"Dấu vết hệ thống"</string>
     <string name="keywords" msgid="255681926397897100">"systrace, traceur, perfetto, winscope, dấu vết, theo dõi, hiệu suất, hồ sơ, lập hồ sơ, cpu, ngăn xếp lệnh gọi, ngăn xếp, vùng nhớ khối xếp"</string>
     <string name="share_file" msgid="1982029143280382271">"Chia sẻ tệp?"</string>
